@@ -183,20 +183,65 @@ const productLd = (p) => ({
 });
 const ld = (graph) => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c')}</script>`;
 
+// Only curated shop photographs have transparent cutouts. The CMS controls visibility and pricing.
+const art = [
+  ['sunflower-skies-three-bracelet-set','sunflower'],
+  ['daisy-daydream-gemstone-convertible-wrap','daisy'],
+  ['celestial-bond-gemstone-bracelet-set','celestial']
+];
+const features = art.flatMap(([slug,key]) => {
+  const p = pieces.find(item => item.slug === slug && item.status !== 'sold');
+  return p ? [{p,key}] : [];
+});
+function showcase() {
+  if (!features.length) return '<div class="wrap fallback"><h1>Choose your mood.</h1><a class="btn btn-dark" href="#shop">Shop all jewelry ↓</a></div>';
+  const slides = features.map(({p,key},i) => {
+    const words = p.name.split(/\s+/);
+    const name = words.slice(0,2).map(w=>`<span><b>${esc(w)}</b></span>`).join('');
+    const price = p.price == null ? 'Ask for price' : (p.sizes.includes('$')?'From ':'') + priceText(p);
+    return `<article class="look" data-mood="${key}" ${i?'hidden':''}>
+      <div class="jewel">
+        <div class="sky-name" aria-hidden="true">${name}</div>
+        <div class="cast"></div>
+        <div class="hang"><div class="drift"><img src="media/${key}.webp" alt="${esc(p.name)}" fetchpriority="${i?'low':'high'}"><i></i></div></div>
+      </div>
+      <div class="selection"><div>${esc(p.name)}</div><small>${STATUS_LABEL[p.status]} &nbsp; · &nbsp; ${price}</small>
+      <a href="pieces/${p.slug}/">View piece &nbsp; →</a></div>
+    </article>`;
+  }).join('');
+  return `<section id="showcase" aria-label="Featured jewelry">
+    <h1>Choose your mood</h1>
+    <div class="looks">${slides}</div>
+    <div class="looks-nav" hidden>
+      <button aria-label="Previous piece">←</button>
+      ${features.map(({p,key},i)=>`<button aria-label="${esc(p.name)}" aria-pressed="${!i}"><img alt="" src="media/${key}.webp"></button>`).join('')}
+      <button aria-label="Next piece">→</button>
+    </div>
+    <div class="look-foot"><a href="#shop">Shop all jewelry ↓</a><button hidden id="motion">Pause motion</button></div>
+  </section>`;
+}
+
 function page({ base, rel, title, desc, ogImage, open, graph, body }) {
   const data = JSON.stringify({ base, open: open || null, settings, pieces }).replace(/</g, '\\u003c');
   const og = abs(ogImage || 'media/site/banner.jpg');
   const vars = {
+    SHOWCASE: open ? '' : showcase(), TONE: open ? '' : features[0]?.key || '',
     TITLE: esc(title), DESC: esc(desc), OG_IMAGE: esc(og), BASE: base, VERSION: version, CATALOG: data,
-    CANONICAL: esc(abs(rel)), JSONLD: ld(graph), SHOP_CARDS: pieces.map((p) => cardHtml(p, base)).join(''),
+    CANONICAL: esc(ORIGIN ? abs(rel) : './'), JSONLD: ld(graph), SHOP_CARDS: pieces.map((p) => cardHtml(p, base)).join(''),
     PIECE_SECTION: body || '', BODY_CLASS: open ? 'is-piece' : '',
   };
   let html = template.replace(/\{\{(\w+)\}\}/g, (m, k) => (k in vars ? vars[k] : m));
-  if (open) html = html.replace('<h1>Choose your mood.</h1>', '<p class="hero-title">Choose your mood.</p>');
+
   return html;
 }
 
-await mkdir(OUT, { recursive: true });
+await mkdir(path.join(OUT,'media'), { recursive:true });
+const fontDir = path.join(ROOT,'node_modules/@fontsource-variable/manrope');
+await copyFile(path.join(fontDir,'files/manrope-latin-wght-normal.woff2'),path.join(OUT,'manrope.woff2'));
+await copyFile(path.join(fontDir,'LICENSE'),path.join(OUT,'manrope-LICENSE.txt'));
+for (const {key} of features) {
+  await copyFile(path.join(ROOT,'concepts/bracelet-picker/img',key+'.webp'),path.join(OUT,'media',key+'.webp'));
+}
 await writeFile(path.join(OUT, 'index.html'), page({
   base: '', rel: '', title: 'Made in the Mood | Handmade Gemstone Jewelry from Utah', desc: DEFAULT_DESC,
   graph: [storeLd, personLd, { '@type': 'WebSite', '@id': abs('#website'), url: abs(''), name: 'Made in the Mood', publisher: { '@id': STORE_ID } },

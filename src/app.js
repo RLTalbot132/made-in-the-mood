@@ -269,3 +269,75 @@
     }
   }
 })();
+
+// Featured pieces navigate to the same catalog pages as the shop grid.
+(() => {
+  const stage = document.querySelector('#showcase');
+  if (!stage) return;
+  const header = stage.closest('header');
+  const looks = [...stage.querySelectorAll('.look')];
+  const nav = stage.querySelector('.looks-nav');
+  const buttons = [...nav.querySelectorAll('[aria-pressed]')];
+  const motion = stage.querySelector('#motion');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let current = 0, timer, start;
+  const stop = () => clearTimeout(timer);
+  function show(index) {
+    const next = (index + looks.length) % looks.length;
+    if (next === current) return;
+    stage.classList.add('switched');
+    current = next;
+    header.dataset.tone = looks[next].dataset.mood;
+    looks.forEach((look,i) => {
+      look.hidden = i !== current;
+      buttons[i].setAttribute('aria-pressed', String(i === current));
+    });
+    fit();
+  }
+  function cycle() {
+    stop();
+    if (looks.length > 1) timer = setTimeout(() => {show(current+1);cycle()}, 9200);
+  }
+  function setMotion(on) {
+    header.classList.toggle('quiet',!on);
+    header.classList.toggle('playing',on);
+    motion.textContent = on ? 'Pause motion' : 'Play motion';
+    if (on) cycle(); else stop();
+  }
+  // Fit each pair to its two halves, including after CMS name changes.
+  function fit() {
+    const name = looks[current].querySelector('.sky-name');
+    name.style.fontSize = '';
+    const scale = Math.min(1,...Array.from(name.children, word => word.clientWidth / Math.max(1,word.scrollWidth)));
+    if (scale < 1) name.style.fontSize = parseFloat(getComputedStyle(name).fontSize)*scale*.98+'px';
+  }
+  document.fonts.ready.then(fit);
+  window.addEventListener('resize',fit);
+  motion.hidden = false;
+  motion.onclick = () => setMotion(header.classList.contains('quiet'));
+  reduced.addEventListener('change', () => setMotion(!reduced.matches));
+  setMotion(!reduced.matches);
+  nav.hidden = looks.length < 2;
+  nav.firstElementChild.onclick = () => show(current-1);
+  nav.lastElementChild.onclick = () => show(current+1);
+  buttons.forEach((b,i) => b.onclick = () => show(i));
+  stage.addEventListener('focusin',stop);
+  stage.addEventListener('pointerdown',stop);
+  nav.addEventListener('keydown',e => {
+    if (!['ArrowLeft','ArrowRight'].includes(e.key)) return;
+    e.preventDefault();stop();show(current+(e.key==='ArrowRight'?1:-1));buttons[current].focus();
+  });
+  const art = stage.querySelector('.looks');
+  art.addEventListener('touchstart',e => { start=e.touches[0] },{passive:true});
+  art.addEventListener('touchend',e => {
+    if (!start) return;
+    const dx=e.changedTouches[0].clientX-start.clientX,dy=e.changedTouches[0].clientY-start.clientY;
+    if (Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)) show(current-Math.sign(dx));
+    start=null;
+  });
+  art.addEventListener('pointermove', e => {
+    if (e.pointerType==='mouse' && !header.classList.contains('quiet'))
+      art.style.setProperty('--turn', (e.clientX/innerWidth-.5)*16+'deg');
+  });
+  art.addEventListener('pointerleave',()=>art.style.removeProperty('--turn'));
+})();

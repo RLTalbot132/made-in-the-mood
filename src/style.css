@@ -231,3 +231,80 @@ a.card-open:hover{color:inherit}
 .crumbs{display:flex;flex-wrap:wrap;gap:6px;font-size:14px;color:var(--ink-soft);margin-bottom:20px}
 .crumbs a{color:var(--ink-soft)}
 .card-name{margin:0}
+
+/* The storefront uses the same type and gemstone tones throughout. */
+@font-face{font-family:Manrope;src:url(manrope.woff2) format('woff2');font-weight:200 800;font-display:swap}
+:root{--display:Manrope,system-ui,sans-serif;--body:var(--display);--bg-alt:#f6f4fb;--gold:#f4c04f;--btn:#222447}
+.h2,#piece-page h1,.card-name,.pd h2{letter-spacing:-.046em;font-weight:520}
+.card-name{font-size:20px}
+.card-img,.about-photo,.pd-main{border-radius:20px}
+.about{padding:clamp(20px,4vw,58px);background:linear-gradient(125deg,#ffedc6,#fff8f2 45%,#e7efff);border-radius:32px}
+#piece-page .pd{background:linear-gradient(140deg,#fff6df,#f2f6ff);padding:clamp(14px,3vw,36px);border-radius:28px}
+.fallback{padding-block:80px}
+@property --tone-a{syntax:"<color>";inherits:true;initial-value:#e5a823}
+@property --tone-b{syntax:"<color>";inherits:true;initial-value:#fde9ae}
+.masthead[data-tone]:not([data-tone=""]){
+ --tone-ink:#282240;color:var(--tone-ink);
+ background:radial-gradient(ellipse 85% 55% at 50% 58%,var(--tone-b),transparent 98%),linear-gradient(var(--tone-a),var(--tone-b) 61%,var(--tone-a));
+ transition:--tone-a 1.15s,--tone-b 1.15s,color .7s}
+.masthead[data-tone=daisy]{--tone-a:#70add2;--tone-b:#d5effe}
+.masthead[data-tone=celestial]:not([data-tone=""]){--tone-a:#17244d;--tone-b:#485e99;--tone-ink:#fff}
+.masthead[data-tone=celestial] .brand img{filter:brightness(0) invert(1)}
+.masthead:not([data-tone=""]) .nav{border:0}
+.masthead:not([data-tone=""]) .nav-links a:not(.btn){color:inherit}
+.masthead:not([data-tone=""]) .nav-links .btn{color:#242442;background:#fffc;border:0}
+#showcase{position:relative;text-align:center;padding:8px 0 26px;overflow:hidden;--size:clamp(300px,min(33vw,46svh,100svh - 430px),540px)}
+#showcase h1,.look-foot{font:650 12px/1.4 var(--body);letter-spacing:.19em;text-transform:uppercase;margin:0}
+.looks{touch-action:pan-y pinch-zoom}
+.jewel{position:relative;height:calc(var(--size) + 45px);display:grid;place-items:center}
+.sky-name{position:absolute;display:grid;width:100%;grid-template-columns:1fr 1fr;gap:calc(var(--size)*.57);font:760 min(8.25vw,13svh)/1.16 var(--body);letter-spacing:-.065em;color:white}
+.sky-name span{overflow:hidden;display:block;text-align:right;padding-inline:.045em;min-width:0}
+.sky-name span+span{text-align:left}
+.sky-name b{display:block;font:inherit;animation:horizon 1.25s .55s cubic-bezier(.22,.78,.24,1) backwards}
+.hang,.drift,.drift img{width:var(--size);height:var(--size);object-fit:contain}
+.hang{position:relative;animation:arrive 1.35s 2.1s cubic-bezier(.18,.78,.24,1) backwards;transform-origin:50% 7%}
+.drift{position:relative;animation:float-jewel 5s ease-in-out infinite;transform-origin:50% 10%}
+.drift img{filter:drop-shadow(0 9px 8px #321f3726);transition:transform .55s;transform:perspective(900px) rotateY(var(--turn,0deg))}
+.drift i{position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,#fff9,transparent 60%) 110% 0/300% 100%;mask:var(--cutout) center/contain no-repeat;animation:sparkle 6s 3s infinite;pointer-events:none}
+[data-mood=sunflower]{--cutout:url(media/sunflower.webp)}
+[data-mood=daisy]{--cutout:url(media/daisy.webp)}
+[data-mood=celestial]{--cutout:url(media/celestial.webp)}
+.cast{position:absolute;bottom:0;width:calc(var(--size)*.84);height:30px;background:radial-gradient(ellipse closest-side,#25133644,transparent);animation:appear 1s 2.2s backwards}
+.selection{margin-top:86px;animation:appear .7s 2.5s backwards;font-size:18px;font-weight:650;letter-spacing:-.03em}
+.selection small{display:block;font-weight:500;letter-spacing:.02em;font-size:14px}
+.selection a{display:inline-block;padding:11px 28px;margin-top:12px;border-radius:60px;background:white;color:#222440;font-size:15px;letter-spacing:0;text-decoration:none}
+.looks-nav{position:absolute;top:calc(var(--size) + 80px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;animation:appear .8s 2.4s backwards}
+#showcase [hidden]{display:none}
+#showcase button{cursor:pointer;background:transparent;border:none;font:inherit;color:inherit;padding:0}
+#showcase .looks-nav button{width:48px;height:48px;font-size:25px;border-radius:50%;display:grid;place-items:center}
+#showcase .looks-nav button[aria-pressed]{background:#ffffff77;border:2px solid white}
+#showcase .looks-nav button[aria-pressed=true]{outline:2px solid white;outline-offset:4px;transform:translateY(-5px)}
+.looks-nav img{width:38px;height:38px;object-fit:contain}
+.look-foot{position:absolute;bottom:40px;left:5%;right:5%;display:flex;justify-content:space-between;letter-spacing:.06em;pointer-events:none}
+.look-foot>*{pointer-events:auto;color:inherit;text-decoration:none}
+.look-foot>*:hover,.selection a:hover{text-decoration:underline}
+#showcase.switched .sky-name b{animation-delay:.18s;animation-duration:.87s}
+#showcase.switched .hang{animation-delay:1.23s}
+#showcase.switched .cast,#showcase.switched .selection{animation-delay:1.4s}
+@keyframes horizon{from{transform:translateY(110%)}to{transform:none}}
+@keyframes arrive{0%{opacity:0;transform:translateY(-27%) rotate(10deg)}55%{opacity:1;transform:translateY(1%) rotate(-4deg)}100%{transform:none}}
+@keyframes float-jewel{0%,100%{transform:translateY(-5px) rotate(-1.5deg)}50%{transform:translateY(5px) rotate(1.5deg)}}
+@keyframes appear{from{opacity:0;visibility:hidden}to{opacity:1;visibility:visible}}
+@keyframes sparkle{0%{background-position:110% 0}25%,100%{background-position:-10% 0}}
+@media(max-width:840px){
+ .masthead .nav{justify-content:center;gap:0;padding:10px 0}
+ .masthead .nav-links{width:100%;justify-content:space-evenly;gap:6px}
+ .masthead .nav-links a:not(.btn){font-size:13px}
+ .masthead .nav-links .btn{display:none}
+ #showcase{--size:min(70vw,40svh);padding-bottom:18px}
+ .sky-name{gap:6vw;font-size:9.7vw}
+ .look-foot{position:static;margin:24px 6% 0;font-size:11px}
+ #showcase .looks-nav{gap:8px}
+}
+.masthead.quiet,.quiet #showcase *{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){.masthead:not(.playing),.masthead:not(.playing) #showcase *{animation:none!important;transition:none!important}}
+
+.quiet .drift img{transform:none}
+.quiet .drift i{display:none}
+#showcase.switched .looks-nav{animation:none}
+.sky-name span:only-child{grid-column:1/-1;text-align:center}

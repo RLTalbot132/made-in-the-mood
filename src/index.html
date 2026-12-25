@@ -14,39 +14,26 @@
 <meta property="og:image" content="{{OG_IMAGE}}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{{BASE}}media/site/logo.jpg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Marcellus&display=swap">
+<link rel="preload" href="{{BASE}}manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{BASE}}style.css?v={{VERSION}}">
 {{JSONLD}}
 </head>
 <body class="{{BODY_CLASS}}">
 <div id="app">
-<header id="top" class="masthead">
+<header id="top" class="masthead" data-tone="{{TONE}}">
 <div class="wrap">
 <nav class="nav" aria-label="Main">
 <a class="brand" href="{{BASE}}#top"><img src="{{BASE}}media/site/wordmark.png" width="548" height="235" alt="Made in the Mood, choose your mood"></a>
 <div class="nav-links">
 <a href="{{BASE}}#shop">Shop</a>
 <a href="{{BASE}}#custom">Custom designs</a>
+<a href="{{BASE}}#about">Meet Ashley</a>
 <a href="{{BASE}}#how">How to order</a>
 <a class="btn btn-dark btn-sm" data-mail="general" href="#contact">Email Ashley</a>
 </div>
 </nav>
 </div>
-<div class="wrap">
-<div class="hero">
-<img class="hero-banner" fetchpriority="high" src="{{BASE}}media/site/banner.jpg" width="2172" height="724" alt="Gemstone bracelets and charms around the words Made in the Mood, choose your mood">
-<div class="hero-copy">
-<h1>Choose your mood.</h1>
-<p class="sub">I design jewelry and assemble colorful, easy-to-wear jewelry with playful details and a little personality. Each piece is designed and assembled by hand in my Utah workspace.</p>
-<div class="actions">
-<a class="btn btn-dark" href="#shop">Shop the pieces</a>
-<a class="btn btn-ghost" data-mail="custom" href="#contact">Design something custom</a>
-</div>
-</div>
-</div>
-</div>
+{{SHOWCASE}}
 </header>
 <main id="main">
 {{PIECE_SECTION}}
@@ -64,7 +51,7 @@
 <div class="shop-head">
 <div>
 <p class="eyebrow">The shop</p>
-<h2 class="h2">Find something that feels like you.</h2>
+<h2 class="h2">Jewelry for every mood.</h2>
 <p class="lede">Playful, easy-to-wear pieces, along with fun bold statement designs for days when you want to stand out.</p>
 </div>
 <div id="shop-filters" class="pills" role="group" aria-label="Filter by collection"></div>
@@ -143,7 +130,7 @@
 <div class="about-photo photo-box"><img src="{{BASE}}media/site/ashley.jpg" alt="Ashley, the maker behind Made in the Mood" style="transform:scale(1.04)"></div>
 <div class="about-copy">
 <p class="eyebrow">Meet Ashley, the maker</p>
-<h2 class="h2">Why Made in the Mood</h2>
+<h2 class="h2">Made by Ashley in Utah</h2>
 <p id="story"></p>
 <a class="btn btn-dark" data-mail="general" href="#contact">Say hello</a>
 </div>

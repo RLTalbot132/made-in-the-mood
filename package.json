@@ -2,6 +2,11 @@
   "name": "made-in-the-mood",
   "private": true,
   "type": "module",
-  "scripts": { "build": "node scripts/build.mjs" },
-  "dependencies": { "sharp": "0.33.5" }
+  "scripts": {
+    "build": "node scripts/build.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "^6.0.0",
+    "sharp": "0.33.5"
+  }
 }

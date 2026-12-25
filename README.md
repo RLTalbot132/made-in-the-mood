@@ -28,3 +28,9 @@ Each save publishes automatically. The live site updates about a minute later.
 Local preview: `npm install && npm run build`, then serve `_site/`.
 
 Candy Jade is the only collection; its section appears once a piece is tagged with it. Aurum and Aura are on the back burner (removed from the editor and site; add them back in `.pages.yml`, `scripts/build.mjs` and `src/app.js`).
+
+### Homepage feature
+
+The shop hero uses three photo cutouts from concepts/bracelet-picker/img. The art list in scripts/build.mjs maps them to product filenames. Names, prices, availability and destination pages come from the shop catalog. Hidden and sold pieces leave the rotation on the next build. New pieces appear in the shop grid automatically. Featuring one in the hero also requires a matching transparent photo and theme.
+
+Run npm ci, npm run build and node scripts/check-storefront.mjs to check a preview. The local build is in _site. The standalone concept and its demo bag are excluded.
