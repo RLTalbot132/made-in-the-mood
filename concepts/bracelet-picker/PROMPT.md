@@ -236,3 +236,5 @@ The stage starts with class `.pre`: letters pushed down to 105 %, and the bracel
 ## 12. Reduced motion
 
 `prefers-reduced-motion: reduce`: no transitions, no intro (the `.pre` class is removed at once), no float, no autoplay, no parallax. Switching swaps bracelet, theme, names and labels instantly.
+
+When the system asks for reduced motion, show a small white "Play motion" button at (55, 122), top right on small screens. It turns all motion on for this page only, switches to "Pause motion", and is remembered in the browser. Hide it for everyone else.
