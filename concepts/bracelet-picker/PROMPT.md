@@ -144,8 +144,11 @@ Layering: background → giant name (z 1) → shadow (z 1) → bracelet (z 2) �
 
 ## 6. The 12 moods: switching (`go(i)`)
 
-- Old bracelet out: `translateX(−dir·34%) rotate(−dir·7deg)`, opacity 1 → 0, **380 ms**, `cubic-bezier(.45,0,.55,1)`. It is fully gone before the new one starts.
-- New bracelet in: from `translateX(dir·34%) rotate(dir·7deg)` / opacity 0 to rest, **820 ms**, **delayed 380 ms**, `cubic-bezier(.22,1,.36,1)`. `dir` = +1 going right, −1 going left. There is no cross-fade overlap.
+- **Swing:** every bracelet is a damped pendulum hung from its clasp (per-bracelet pivot; period 1.35 s, damping 1.5/s) with a slower twist about the vertical (period 1.9 s). Only the clasp is animated; the body lags and overswings because of the clasp's acceleration.
+- Old bracelet out: the clasp accelerates 60 % of the box width away from the travel direction and fades, **380 ms**.
+- New bracelet in: **after 380 ms**, the clasp glides in from 62 % on the other side over **700 ms** (cubic ease-out) and the bracelet sways to rest over about 2.5 s. `dir` = +1 going right, −1 going left. No cross-fade overlap.
+- Scroll strength multiplies the swing by 1 to 1.7. Moving the mouse nudges it, and a faint breeze keeps it from going fully still.
+- **Glints:** the 30 brightest highlights already in each image get a four-point star each, drawn on a canvas that moves with the bracelet. Each has its own angle and flashes when the swing, twist or cursor passes through it. A soft band of light crosses the bracelet once as it arrives.
 - Theme: set the 15 variables (they glide over 1.1 s).
 - Giant name swap:
   - The old letters sink under their masks: from their current transform to `translateY(105%)`, 320 ms each, 16 ms stagger, `cubic-bezier(.5,0,.75,0)`.
@@ -199,13 +202,7 @@ Bracelet names, in order: 01 Quiet Moon · 02 Daisy Daydream · 03 Moss Garden �
 The stage starts with class `.pre`: letters pushed down to 105 %, and the bracelet, shadow, panels, rows, description, actions, thumbnails, arrows and pill at opacity 0. Start the intro when the fonts plus the first images are decoded, or after 2.5 s at the latest (4 s failsafe). Set the Citrine theme instantly (`.notr`) and remove `.pre`.
 
 - **Letters**: `translateY(105%) → 0`, 1000 ms, 120 + k·45 ms, `cubic-bezier(.16,1,.3,1)`.
-- **Bracelet drop and settle**:
-  - Keyframes:
-    - opacity 0, `translateY(−14%) scale(.94) rotate(−4deg)`
-    - opacity 1 at 35 %
-    - `translateY(1.2%) scale(1.005) rotate(.4deg)` at 72 %
-    - rest
-  - Timing: 1500 ms, delay 380 ms, `cubic-bezier(.33,1,.68,1)`.
+- **Bracelet drop**: after 380 ms the clasp drops from 50 % above over 800 ms, starting tilted 0.3 rad and twisted, then sways to rest.
 - **Shadow**: from opacity 0, `scale(.5,.6)`; 1300 ms, delay 520 ms.
 - **Fade-ups** (opacity 0, translateY 14u → 0, 800 ms, `cubic-bezier(.22,1,.36,1)`):
   - Account: 650 ms.

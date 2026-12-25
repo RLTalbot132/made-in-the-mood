@@ -12,6 +12,7 @@ const parts = {
   __LOGO__: `data:image/png;base64,${b64('logo-mask.png')}`,
   __IMG__: images('img'),
   __TH__: images('thumb'),
+  __GLINTS__: readFileSync(at('glints.json'), 'utf8'),
   __THEMES__: JSON.stringify(themes),
   __KEYS__: JSON.stringify(keys),
 };

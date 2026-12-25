@@ -62,7 +62,11 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .wrap{--sw:400;width:calc(var(--sw)*var(--u));height:calc(var(--sw)*var(--u));z-index:2;perspective:calc(1400*var(--u));touch-action:pan-y}
 .float,.drop,.piece{position:absolute;inset:0;transform-style:preserve-3d}
 .piece{opacity:0;pointer-events:none}
-.piece.on{opacity:1}
+.sw,.sw canvas,.sheen{position:absolute;inset:0;width:100%;height:100%}
+.sw{transform-origin:var(--ox) var(--oy);will-change:transform}
+.sw canvas{pointer-events:none}
+.sheen{overflow:hidden;opacity:0;mix-blend-mode:soft-light}
+.sheen i{position:absolute;inset:-20% 0;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.95) 50%,transparent 62%);transform:translateX(-90%)}
 .piece img,.flyer img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 calc(10*var(--u)) calc(10*var(--u)) color-mix(in srgb,var(--sh) 26%,transparent))}
 .sel{display:flex;align-items:center;gap:calc(26*var(--u));z-index:3}
 .arr{width:calc(38*var(--u));height:calc(38*var(--u));border-radius:50%;background:#fff;color:var(--keyInk);display:grid;place-items:center;flex:none;position:relative;box-shadow:0 calc(4*var(--u)) calc(14*var(--u)) color-mix(in srgb,var(--sh) 16%,transparent);transition:scale .35s cubic-bezier(.34,1.56,.64,1),opacity .3s}
@@ -188,21 +192,21 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
  <div class="pop" id="pop" role="dialog" aria-label="Size guide" hidden></div>
 </main>
 <script>{
-const IMG=__IMG__,TH=__TH__,THEMES=__THEMES__,KEYS=__KEYS__;
+const IMG=__IMG__,TH=__TH__,GL=__GLINTS__,THEMES=__THEMES__,KEYS=__KEYS__;
 const wrist=['Made to your wrist'];
 // real: true = in the Made in the Mood shop now. Everything else is a concept, with a sample price.
 const B=[
  {n:'Quiet Moon',m:'Moonstone',k:'moon',p:72},
- {n:'Daisy Daydream',m:'Turquoise',k:'daisy',p:75,real:1,t:'Wrap',s:['18 to 20.5 in'],x:'Wraps around the wrist, or wear it as a necklace.'},
+ {n:'Daisy Daydream',m:'Turquoise',k:'daisy',c:[.5,.03],p:75,real:1,t:'Wrap',s:['18 to 20.5 in'],x:'Wraps around the wrist, or wear it as a necklace.'},
  {n:'Moss Garden',m:'Peridot',k:'moss',p:68},
  {n:'Neon Jade',m:'Jade',k:'neon',p:66},
  {n:'Desert Ember',m:'Carnelian',k:'ember',p:74},
- {n:'Sunflower Skies',m:'Citrine',k:'sunflower',p:138,real:1,t:'Set of 3',s:['7.5 in'],x:'Message Ashley for a custom length.'},
+ {n:'Sunflower Skies',m:'Citrine',k:'sunflower',c:[.52,.08],p:138,real:1,t:'Set of 3',s:['7.5 in'],x:'Message Ashley for a custom length.'},
  {n:'Reef Candy',m:'Coral',k:'coral',p:64},
  {n:'First Blush',m:'Rose quartz',k:'rose',p:70},
  {n:'Velvet Hour',m:'Garnet',k:'garnet',p:78},
  {n:'Lilac Haze',m:'Amethyst',k:'lilac',p:72},
- {n:'Celestial Bond',m:'Midnight',k:'celestial',p:89,real:1,t:'Set of 2',s:['6.5 in $89','7 in $92','7.5 in $95','8 in $98'],x:'Two bracelets on one shared infinity clasp.'},
+ {n:'Celestial Bond',m:'Midnight',k:'celestial',c:[.39,.14],p:89,real:1,t:'Set of 2',s:['6.5 in $89','7 in $92','7.5 in $95','8 in $98'],x:'Two bracelets on one shared infinity clasp.'},
  {n:'Ink Pearl',m:'Onyx',k:'onyx',p:76}];
 const $=i=>document.getElementById(i),R=document.documentElement,stage=$('stage'),N=B.length;
 // Motion is off when the system asks for reduced motion, unless this viewer pressed "Play motion" here before
@@ -214,11 +218,33 @@ const E={out:'cubic-bezier(.22,1,.36,1)',exp:'cubic-bezier(.16,1,.3,1)',spr:'cub
 const an=(el,k,o)=>el.animate(k,{fill:'backwards',...o,...(rm?{duration:0,delay:0}:{})});
 const two=n=>String(n).padStart(2,'0');
 const U=()=>small.matches?$('wrap').offsetWidth/306:Math.min(innerWidth/1440,innerHeight/900);
+// Pendulum: each bracelet hangs from its clasp. th = swing, tw = twist (radians), x/y = clasp position in box widths.
+const W2=(2*Math.PI/1.35)**2,T2=(2*Math.PI/1.9)**2;
+const hang=B.map(()=>({x:0,y:0,o:0,th:0,w:0,tw:0,v:0,t:0,mv:null}));
+let force=1;
+const moves={
+ out:{d:.38,p:(q,m)=>({x:-m.dir*.6*q*q,y:-.05*q*q,o:1-Math.max(0,(q-.35)/.65)})},
+ in:{d:.7,p:(q,m)=>({x:m.dir*.62*(1-q)**3,y:-.07*(1-q)**3,o:Math.min(1,q/.3)})},
+ drop:{d:.8,p:q=>({x:0,y:-.5*(1-q)**3,o:Math.min(1,q/.35)})}};
+function start(i,kind,dir){const h=hang[i];h.mv={kind,dir,f:force};h.t=0;if(kind!=='out'){h.v=h.w=h.lv=0;h.th=kind==='in'?-dir*.24*force:.3;h.tw=kind==='in'?-dir*.5:-.6;Object.assign(h,moves[kind].p(0,h.mv))}else h.lv=0}
+function swing(h,dt){let ax=0;
+ if(h.mv){const M=moves[h.mv.kind],x0=h.x;h.t+=dt;const q=Math.min(1,h.t/M.d);Object.assign(h,M.p(q,h.mv));const v=(h.x-x0)/dt;ax=h.t<=dt*1.5?0:(v-h.lv)/dt;h.lv=v;ax*=h.mv.f;if(q===1)h.mv=null}
+ h.w+=(-W2*Math.sin(h.th)-1.5*h.w+1.15*ax)*dt;h.th+=h.w*dt;h.v+=(-T2*h.tw-1.7*h.v+1.5*ax)*dt;h.tw+=h.v*dt}
+const pose=i=>{const h=hang[i];pieces[i].style.opacity=h.o;sws[i].style.transform=`translate(${h.x*100}%,${h.y*100}%) rotate(${h.th}rad) rotateY(${h.tw}rad)`};
+function rest(){hang.forEach((h,i)=>{Object.assign(h,{x:0,y:0,o:i===cur?1:0,th:0,w:0,tw:0,v:0,mv:null});sws[i].style.transform='';pieces[i].style.opacity=''});cv.getContext('2d').clearRect(0,0,cv.width,cv.height)}
+// Glints: every highlight already in the picture has its own angle and flashes as the bracelet swings through it
+const cv=document.createElement('canvas'),star=document.createElement('canvas');cv.setAttribute('aria-hidden','true');
+{star.width=star.height=128;const c=star.getContext('2d');let g=c.createRadialGradient(64,64,0,64,64,30);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.18,'rgba(255,252,240,.85)');g.addColorStop(1,'rgba(255,240,200,0)');c.fillStyle=g;c.fillRect(0,0,128,128);
+ g=c.createRadialGradient(64,64,0,64,64,62);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,q=i%2?4:62;c.lineTo(64+q*Math.cos(a),64+q*Math.sin(a))}c.fill()}
+function glint(i,t){const c=cv.getContext('2d'),S=cv.width,h=hang[i];c.clearRect(0,0,S,S);if(h.o<.3)return;
+ GL[B[i].k].forEach(([x,y,b],k)=>{const a=Math.cos(k*2.399+h.th*11+h.tw*8+mx*2.2+my*1.4+t*.00035),I=Math.max(0,(a-.9)/.1)**1.5*(.45+.55*b)*h.o;if(I<.02)return;const z=S*(.05+.1*I);c.globalAlpha=Math.min(1,I*1.1);c.drawImage(star,x*S-z/2,y*S-z/2,z,z)})}
+function sheen(i,delay){sws[i].querySelector('.sheen')?.remove();const e=document.createElement('div'),u=`url(${IMG[B[i].k]}) center/contain no-repeat`;e.className='sheen';e.style.webkitMask=u;e.style.mask=u;e.innerHTML='<i></i>';sws[i].append(e);
+ e.animate([{opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.8},{opacity:0}],{duration:1000,delay});e.firstChild.animate([{transform:'translateX(-90%)'},{transform:'translateX(90%)'}],{duration:1000,delay,easing:'ease-in-out',fill:'both'}).finished.then(()=>e.remove()).catch(()=>{})}
 let cur=5,busy=false,queued=null,token=0,bag=0,total=132,alive=false,auto=0,lastStep=-1e9;
 const wish=new Set();
 $('ring').innerHTML=Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return `<circle cx="${(12+9*Math.sin(a)).toFixed(2)}" cy="${(12-9*Math.cos(a)).toFixed(2)}" r="${i%3?1.6:2.4}"/>`}).join('');
-$('drop').innerHTML=B.map(b=>`<div class="piece"><img alt="${b.n} bracelet" src="${IMG[b.k]}"></div>`).join('');
-const pieces=[...$('drop').children];
+$('drop').innerHTML=B.map(b=>`<div class="piece"><div class="sw" style="--ox:${(b.c||[.5,.05])[0]*100}%;--oy:${(b.c||[.5,.05])[1]*100}%"><img alt="${b.n} bracelet" src="${IMG[b.k]}"></div></div>`).join('');
+const pieces=[...$('drop').children],sws=pieces.map(p=>p.firstChild);
 $('track').insertAdjacentHTML('beforeend',B.map((b,i)=>`<button class="th${b.real?' dot':''}" data-i="${i}" aria-label="${b.n}, ${b.m}, ${b.real?'in the shop now':'concept'}"><span class="disc"><img alt="" src="${TH[b.k]}"></span></button>`).join(''));
 const th=[...document.querySelectorAll('.th')];
 const theme=i=>{THEMES[i].forEach((c,j)=>R.style.setProperty('--'+KEYS[j],c));document.querySelector('meta[name=theme-color]').content=THEMES[i][0]};
@@ -241,14 +267,14 @@ async function go(i){
  i=Math.max(0,Math.min(N-1,i));if(i===cur)return;if(busy){queued=i;return}
  const old=cur,dir=i>old?1:-1;cur=i;const tk=++token;theme(i);state(i);
  if(rm){pieces[old].classList.remove('on');pieces[i].classList.add('on');letters(i);setText(i);return}
- busy=true;const o=pieces[old],n=pieces[i];
- o.classList.remove('on');an(o,[{opacity:1,transform:'none'},{opacity:0,transform:`translateX(${-dir*34}%) rotate(${-dir*7}deg)`}],{duration:380,easing:'cubic-bezier(.45,0,.55,1)'});
- n.classList.add('on');const a=an(n,[{opacity:0,transform:`translateX(${dir*34}%) rotate(${dir*7}deg)`},{opacity:1,transform:'none'}],{duration:820,delay:380,easing:E.out});
+ busy=true;
+ pieces.forEach((p,j)=>p.classList.toggle('on',j===i));start(old,'out',dir);hang[i].o=0;
+ const landed=new Promise(r=>setTimeout(()=>{if(rm)return r();hang.forEach((h,j)=>{if(j!==i){h.o=0;h.mv=null;pose(j)}});start(i,'in',dir);force=1;sws[i].append(cv);sheen(i,360);setTimeout(r,480)},380));
  $('shadow').animate([{opacity:1},{opacity:.35,offset:.35},{opacity:1}],{duration:1100});
  for(const [k,v] of Object.entries(lab(i))){const e=$(k);e.animate([{transform:'none',opacity:1},{transform:'translateY(-100%)',opacity:0}],{duration:260,easing:'ease-in',fill:'forwards'}).finished.then(x=>{if(tk!==token)return;e.textContent=v;x.cancel();an(e,[{transform:'translateY(100%)',opacity:0},{transform:'none',opacity:1}],{duration:420,easing:E.out})}).catch(()=>{})}
  const cs=[...$('giant').querySelectorAll('.ch')];
  Promise.all(cs.map((c,k)=>c.animate([{transform:getComputedStyle(c).transform},{transform:'translateY(115%)'}],{duration:320,delay:k*16,easing:'cubic-bezier(.5,0,.75,0)',fill:'forwards'}).finished)).then(()=>{if(tk!==token)return;letters(i);rise(820,0,34)}).catch(()=>{});
- await a.finished.catch(()=>{});busy=false;if(queued!==null){const q=queued;queued=null;go(q)}}
+ await landed;busy=false;if(queued!==null){const q=queued;queued=null;go(q)}}
 function rise(d,delay,st){$('giant').querySelectorAll('.ch').forEach((c,k)=>an(c,[{transform:'translateY(115%)'},{transform:'none'}],{duration:d,delay:delay+k*st,easing:E.exp}))}
 const target=()=>queued??cur;
 const stop=()=>{clearInterval(auto);auto=-1};
@@ -256,11 +282,11 @@ const by=d=>{stop();go(target()+d)};
 $('prev').onclick=()=>by(-1);$('next').onclick=()=>by(1);
 $('track').onclick=e=>{const t=e.target.closest('.th');if(t){stop();go(+t.dataset.i)}};
 // Wheel: one bracelet per gesture
-let hist=[],armed=true,lastT=0,lastDir=0,timer=0;
-function step(d){lastStep=performance.now();by(d)}
+let peak=0,hist=[],armed=true,lastT=0,lastDir=0,timer=0;
+function step(d){lastStep=performance.now();force=Math.min(1.7,1+peak/500);peak=0;by(d)}
 function request(d){const w=1200-(performance.now()-lastStep);clearTimeout(timer);if(w<=0)step(d);else timer=setTimeout(()=>step(d),w)}
 stage.addEventListener('wheel',e=>{if(small.matches)return;e.preventDefault();
- const f=e.deltaMode===1?33:e.deltaMode===2?innerHeight:1,v=(Math.abs(e.deltaY)>=Math.abs(e.deltaX)?e.deltaY:e.deltaX)*f,a=Math.abs(v),d=Math.sign(v),t=performance.now();if(!a)return;stop();
+ const f=e.deltaMode===1?33:e.deltaMode===2?innerHeight:1,v=(Math.abs(e.deltaY)>=Math.abs(e.deltaX)?e.deltaY:e.deltaX)*f,a=Math.abs(v),d=Math.sign(v),t=performance.now();if(!a)return;stop();peak=Math.max(peak,a);
  if(t-lastT>180||d!==lastDir){hist=[];armed=true}
  lastT=t;lastDir=d;const prev=hist.at(-1),l4=hist.slice(-4),avg=l4.reduce((s,x)=>s+x,0)/(l4.length||1);
  if(prev!==undefined&&a<prev*.97)armed=true;
@@ -284,25 +310,35 @@ function land(b){const g=$('badge');g.textContent=++bag;g.style.transform='scale
  const from=total,to=Math.min(150,total+b.p),t0=performance.now();total=to;$('fill').style.width='100%';$('free').textContent='you ship free';
  const tick=t=>{const p=rm?1:Math.min(1,Math.max(0,(t-t0)/900));$('sub').textContent='$'+Math.round(from+(to-from)*(1-(1-p)**3));if(p<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)}
 let mx=0,my=0,tx=0,ty=0;const px=[...document.querySelectorAll('.px')];
-if(matchMedia('(pointer:fine)').matches){addEventListener('pointermove',e=>{tx=e.clientX/innerWidth*2-1;ty=e.clientY/innerHeight*2-1});document.addEventListener('pointerleave',()=>tx=ty=0)}
-let bt=0;function loop(t){if(rm){$('float').style.transform='';$('shadow').style.scale='';px.forEach(e=>e.style.translate='');return}const u=U();mx+=(tx-mx)*.07;my+=(ty-my)*.07;if(alive&&!bt)bt=t;const bob=alive?Math.sin((t-bt)/1000*2*Math.PI/4.2):0,s=small.matches;
+if(matchMedia('(pointer:fine)').matches){addEventListener('pointermove',e=>{if(!rm)hang[cur].w-=Math.max(-.35,Math.min(.35,e.movementX/innerWidth*5));tx=e.clientX/innerWidth*2-1;ty=e.clientY/innerHeight*2-1});document.addEventListener('pointerleave',()=>tx=ty=0)}
+let bt=0;let last=0,running=false;
+function run(){if(!running&&!rm){running=true;last=0;requestAnimationFrame(loop)}}
+function loop(t){if(rm){running=false;rest();$('float').style.transform='';$('shadow').style.scale=$('shadow').style.translate='';px.forEach(e=>e.style.translate='');return}
+ const u=U(),s=small.matches,dt=last?Math.min(.05,(t-last)/1000):1/60;last=t;mx+=(tx-mx)*.07;my+=(ty-my)*.07;if(alive&&!bt)bt=t;
+ const sec=alive?(t-bt)/1000:0,bob=Math.sin(sec*2*Math.PI/4.2);
  for(const e of px){const d=e.dataset.d;e.style.translate=s?'none':`${-mx*d*u}px ${-my*d*.6*u}px`}
- $('float').style.transform=`translate3d(${mx*8*u}px,${bob*-7*u}px,0) rotateY(${mx*9}deg) rotateX(${-my*5}deg)`;$('shadow').style.scale=`${1+bob*.05} 1`;requestAnimationFrame(loop)}
+ // a faint breeze keeps the bracelet from ever going fully still
+ hang[cur].w+=Math.sin(sec*2*Math.PI/3.1)*.34*dt;
+ hang.forEach((h,i)=>{if(i!==cur&&!h.mv&&!h.o)return;for(let n=4;n--;)swing(h,dt/4);pose(i)});
+ if(cv.parentNode===sws[cur])glint(cur,t);
+ $('float').style.transform=`translate3d(${mx*8*u}px,${bob*-5*u}px,0) rotateY(${mx*9}deg) rotateX(${-my*5}deg)`;
+ const h=hang[cur];$('shadow').style.scale=`${1+bob*.05-Math.abs(h.th)*.25} 1`;$('shadow').style.translate=`${(h.x-Math.sin(h.th)*.8)*100}% 0`;requestAnimationFrame(loop)}
 const autoplay=()=>{clearInterval(auto);auto=setInterval(()=>go((cur+1)%N),4200)};
 $('play').hidden=!calm;$('play').textContent=rm?'Play motion':'Pause motion';
 $('play').onclick=()=>{rm=!rm;R.classList.toggle('still',rm);$('play').textContent=rm?'Play motion':'Pause motion';try{localStorage.setItem('mitm-motion',rm?'off':'on')}catch{}
- if(rm){stop();alive=false}else{alive=true;bt=0;requestAnimationFrame(loop);go((cur+1)%N);autoplay()}};
-function relayout(){size();rail(cur,true)}addEventListener('resize',relayout);
+ if(rm){stop();alive=false}else{alive=true;bt=0;hang[cur].o=1;sws[cur].append(cv);run();go((cur+1)%N);autoplay()}};
+function relayout(){const z=Math.round($('wrap').offsetWidth*Math.min(2,devicePixelRatio||1));if(cv.width!==z)cv.width=cv.height=z;size();rail(cur,true)}addEventListener('resize',relayout);
 function intro(){if(!stage.classList.contains('pre'))return;relayout();stage.classList.remove('pre');requestAnimationFrame(()=>R.classList.remove('notr'));if(rm)return;
- rise(1000,120,45);const all=[an($('drop'),[{opacity:0,transform:'translateY(-14%) scale(.94) rotate(-4deg)'},{opacity:1,offset:.35},{transform:'translateY(1.2%) scale(1.005) rotate(.4deg)',offset:.72},{opacity:1,transform:'none'}],{duration:1500,delay:380,easing:'cubic-bezier(.33,1,.68,1)'})];
+ rise(1000,120,45);const all=[];sws[cur].append(cv);pieces[cur].style.opacity=0;
+ setTimeout(()=>{if(!rm){start(cur,'drop',1);sheen(cur,700);run()}else pieces[cur].style.opacity=''},380);
  an($('shadow'),[{opacity:0,transform:'scale(.5,.6)'},{opacity:1,transform:'none'}],{duration:1300,delay:520,easing:E.out});
  // Fades only touch opacity and margin-free transforms on elements that have no positioning transform of their own
  document.querySelectorAll('.an').forEach((e,k)=>{const base=getComputedStyle(e).transform,b=base==='none'?'':base+' ';all.push(an(e,[{opacity:0,transform:`${b}translateY(${14*U()}px)`},{opacity:1,transform:base}],{duration:800,delay:600+k*60,easing:E.out}))});
  th.concat($('prev'),$('next')).forEach((e,k)=>{const b=e.classList.contains('on')?`translateY(${(small.matches?-17:-31)*U()}px) `:'';all.push(an(e,[{opacity:0,transform:b+'scale(.55)'},{opacity:1,transform:b+'scale(1)'}],{duration:700,delay:760+Math.min(k,9)*55,easing:E.spr}))});
  an($('pill'),[{clipPath:'inset(60% 0 0 0 round 999px)'},{clipPath:'inset(0 0 0 0 round 999px)'}],{duration:700,delay:980,easing:E.out});
- Promise.all(all.map(a=>a.finished)).then(()=>{alive=true;requestAnimationFrame(loop);if(rm)return;if(auto!==-1)autoplay()})}
+ Promise.all(all.map(a=>a.finished)).then(()=>{if(rm)return;alive=true;run();if(auto!==-1)autoplay()})}
 R.classList.add('notr');theme(cur);pieces[cur].classList.add('on');letters(cur);setText(cur);state(cur,true);
-Promise.race([Promise.all([document.fonts.load('900 20px SG'),pieces[cur].firstChild.decode(),...th.slice(2,9).map(t=>t.querySelector('img').decode())]).catch(()=>{}),new Promise(r=>setTimeout(r,2500))]).then(intro);
+Promise.race([Promise.all([document.fonts.load('900 20px SG'),pieces[cur].querySelector('img').decode(),...th.slice(2,9).map(t=>t.querySelector('img').decode())]).catch(()=>{}),new Promise(r=>setTimeout(r,2500))]).then(intro);
 setTimeout(intro,4000);
 }</script>
 </body>
