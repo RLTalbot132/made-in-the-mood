@@ -148,45 +148,56 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .stage>.play{position:absolute;left:calc(55*var(--u));top:calc(122*var(--u));padding:calc(9*var(--u)) calc(16*var(--u));border-radius:calc(20*var(--u));background:#fff;color:var(--keyInk);font-size:calc(15*var(--u));font-weight:700;line-height:1.2;z-index:5;box-shadow:0 calc(3*var(--u)) calc(10*var(--u)) color-mix(in srgb,var(--sh) 16%,transparent)}
 .stage>.play[hidden]{display:none}
 @media(max-width:820px),(max-aspect-ratio:1/1){.stage>.play{left:auto;right:calc(20*var(--u));top:calc(20*var(--u));padding:calc(12*var(--u)) calc(12*var(--u));font-size:calc(13*var(--u))}}
+
+/* Keep the stage quiet until the name has cleared the horizon. */
+.edition,.details,.stage>.play{font-size:max(12px,calc(14*var(--u)));letter-spacing:.12em;text-transform:uppercase;font-weight:550}
+.stage>.play{left:auto;right:4%;top:calc(43*var(--u));background:transparent;color:var(--ink);letter-spacing:.05em;text-transform:none;border:1px solid currentColor}
+.details{text-align:center;white-space:nowrap}
+.details h1{font-size:calc(25*var(--u));font-weight:550;text-transform:none;letter-spacing:-.025em;margin-bottom:6px}
+.details #status{display:block;font-size:max(12px,calc(15*var(--u)));letter-spacing:0;text-transform:none;font-weight:400;margin-top:5px}
+.gin{font-weight:760;letter-spacing:-.055em}
+.pill,.th::before{display:none}
+.th.on .disc{outline:2px solid white;outline-offset:5px}
+#bb{padding:10px 19px;background:white;color:var(--keyInk);border-radius:40px}
+#bb .key{width:23px;height:25px}
+#bx,#by{min-height:44px}
+.act:hover{text-decoration:underline}
+.still .piece.on{opacity:1}
+.stage.pre .sel,.stage.pre .details,.stage.pre .acts{visibility:hidden}
+@media(max-width:820px),(max-aspect-ratio:1/1){
+ .stage{grid-template-rows:auto auto auto auto auto;align-content:space-evenly}
+ .edition{display:none}
+ .stage>.play{top:16px;right:10px;font-size:11px;padding:8px}
+ .stage .logo{width:calc(130*var(--u))}
+ .stage .sel{margin-bottom:calc(12*var(--u))}
+ .details h1{font-size:21px}
+ .stage .acts{flex-wrap:wrap;justify-content:space-evenly;gap:6px}
+ .acts .act{font-size:14px}
+ #bb{flex-basis:100%;justify-content:center}
+}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="hexS" viewBox="0 0 100 112"><path d="M50 5 93 30V82L50 107 7 82V30Z" fill="#fff" style="stroke:var(--hexS)" stroke-width="8" stroke-linejoin="round"/></symbol></svg>
 <main class="stage pre" id="stage">
  <div class="logo c an px" data-d="5" style="--x:720;--y:66" role="img" aria-label="Made in the Mood, choose your mood"></div>
- <section class="acct tl an px" data-d="8" style="--x:55;--y:24">
-  <div class="hex"><svg class="hx"><use href="#hexS"/></svg><div class="ava"><img id="ava" alt=""></div></div>
-  <div class="pts">Mood points<b>2,230</b></div><div class="rank">GOLD</div>
- </section>
- <section class="prod tr px" data-d="8" style="--x:1388;--y:26">
-  <div class="big an">BRACELETS</div>
-  <div class="rows">
-   <div class="row h an"><div class="hex"><svg class="hx"><use href="#hexS"/></svg><div class="mask"><span id="num"></span></div></div><h1 style="font:inherit"><strong class="mask"><span id="name"></span></strong><small class="mask"><span id="mood"></span></small></h1></div>
-   <div class="row f an"><div class="hex"><svg class="hx"><use href="#hexS"/></svg><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 4h10l5 6-10 11L2 10zM2 10h20M8.500 10 12 21l3.500-11L12 4z"/></svg></div><div><strong>Real gemstones</strong><small>STONES</small></div></div>
-   <div class="row f an"><div class="hex"><svg class="hx"><use href="#hexS"/></svg><svg class="ic" id="ring" viewBox="0 0 24 24" fill="currentColor"></svg></div><div><strong>14/20 gold-filled</strong><small>METAL</small></div></div>
-   <div class="row f an"><div class="hex"><svg class="hx"><use href="#hexS"/></svg><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"><path d="M12 21C5 15.500 2.500 12 2.500 8.500A5 5 0 0 1 12 6.500a5 5 0 0 1 9.500 2C21.500 12 19 15.500 12 21z"/></svg></div><div><strong>Strung by hand</strong><small>MADE IN UTAH</small></div></div>
-  </div>
- </section>
+ <div class="edition tl" style="--x:55;--y:53">Bracelets &nbsp; / &nbsp; <span id="num"></span> of 12</div>
  <div class="hero">
-  <div class="giant c px" data-d="14" style="--x:700;--y:398" aria-hidden="true"><div class="gin" id="giant"></div></div>
-  <div class="shadow c" style="--x:700;--y:548"><i id="shadow"></i></div>
-  <div class="wrap c" id="wrap" style="--x:700;--y:334"><div class="float" id="float"><div class="drop" id="drop"></div></div></div>
+  <div class="giant c px" data-d="14" style="--x:720;--y:348" aria-hidden="true"><div class="gin" id="giant"></div></div>
+  <div class="shadow c" style="--x:720;--y:559"><i id="shadow"></i></div>
+  <div class="wrap c" id="wrap" style="--x:720;--y:340"><div class="float" id="float"><div class="drop" id="drop"></div></div></div>
  </div>
- <nav class="sel c px" data-d="5" style="--x:720;--y:614" aria-label="Choose your mood">
+ <nav class="sel c px" data-d="5" style="--x:720;--y:646" aria-label="Choose your mood">
   <button class="arr" id="prev" aria-label="Previous bracelet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4 7 12l8 8"/></svg></button>
   <div class="rail" id="rail"><div class="track" id="track"><div class="pill" id="pill"><i></i><span>Select</span></div></div></div>
   <button class="arr" id="next" aria-label="Next bracelet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"><path d="m9 4 8 8-8 8"/></svg></button>
  </nav>
- <p class="desc bl an px" data-d="6" style="--x:56;--y:762">Hand-strung with gemstones and gold-filled beads.<br><span class="mask"><span id="status"></span></span></p>
- <div class="ship bc an px" data-d="6" style="--x:480;--y:838">
-  <div class="cube"><svg viewBox="0 0 100 112"><path d="M50 5 93 30V82L50 107 7 82V30Z" fill="#fff"/><g style="fill:var(--esp);stroke:var(--gold)" stroke-width="4" stroke-linejoin="round"><path d="M50 30 73 43V69L50 82 27 69V43Z"/><path d="M27 43 50 56 73 43M50 56V82" fill="none"/></g></svg></div>
-  <div class="bar"><div class="fill" id="fill"></div><b><span id="sub">$132</span> <em>/ $150</em></b></div>
-  <svg class="truck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M1 5h13v12H1zM14 9h5l4 4v4h-9z"/><circle cx="6" cy="18" r="2.200" style="fill:var(--bgA)"/><circle cx="18" cy="18" r="2.200" style="fill:var(--bgA)"/></svg><span id="free">free shipping</span>
- </div>
+ <section class="details c" style="--x:720;--y:756" aria-live="polite">
+  <h1 id="name"></h1><span id="mood"></span><span id="status"></span>
+ </section>
  <div class="acts">
-  <button class="act bl an px" data-d="6" id="bx" style="--x:56;--y:838" aria-expanded="false" aria-controls="pop"><span class="key">X</span>Size guide</button>
-  <button class="act bc an px" data-d="6" id="by" style="--x:960;--y:838" aria-pressed="false"><span class="key">Y</span><span id="wl">Wishlist</span></button>
-  <button class="act br an px" data-d="6" id="bb" style="--x:1388;--y:838"><span class="key" id="bkey">B<span class="badge" id="badge">0</span></span><span>Add to bag&ensp;<b id="price"></b></span></button>
+  <button class="act bl an px" data-d="6" id="bx" style="--x:56;--y:838" aria-expanded="false" aria-controls="pop">Size guide</button>
+  <button class="act bl an px" data-d="6" id="by" style="--x:214;--y:838" aria-pressed="false"><span id="wl">Wishlist</span></button>
+  <button class="act br an px" data-d="6" id="bb" style="--x:1388;--y:838"><span class="key" id="bkey"><svg width="19" height="21" viewBox="0 0 24 26" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8h16l2 16H2zM8 11V6a4 4 0 0 1 8 0v5"/></svg><span class="badge" id="badge">0</span></span><span><span id="action">Add to bag</span>&ensp;<b id="price"></b></span></button>
  </div>
  <button class="play" id="play" hidden>Play motion</button>
  <div class="pop" id="pop" role="dialog" aria-label="Size guide" hidden></div>
@@ -212,7 +223,7 @@ const $=i=>document.getElementById(i),R=document.documentElement,stage=$('stage'
 // Motion is off when the system asks for reduced motion, unless this viewer pressed "Play motion" here before
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let saved=null;try{saved=localStorage.getItem('mitm-motion')}catch{}
-let rm=calm&&saved!=='on';R.classList.toggle('still',rm);
+let rm=saved==='off'||(calm&&saved!=='on');R.classList.toggle('still',rm);
 const small=matchMedia('(max-width:820px),(max-aspect-ratio:1/1)');
 const E={out:'cubic-bezier(.22,1,.36,1)',exp:'cubic-bezier(.16,1,.3,1)',spr:'cubic-bezier(.34,1.56,.64,1)'};
 const an=(el,k,o)=>el.animate(k,{fill:'backwards',...o,...(rm?{duration:0,delay:0}:{})});
@@ -225,8 +236,8 @@ let force=1;
 const moves={
  out:{d:.38,p:(q,m)=>({x:-m.dir*.6*q*q,y:-.05*q*q,o:1-Math.max(0,(q-.35)/.65)})},
  in:{d:.7,p:(q,m)=>({x:m.dir*.62*(1-q)**3,y:-.07*(1-q)**3,o:Math.min(1,q/.3)})},
- drop:{d:.8,p:q=>({x:0,y:-.5*(1-q)**3,o:Math.min(1,q/.35)})}};
-function start(i,kind,dir){const h=hang[i];h.mv={kind,dir,f:force};h.t=0;if(kind!=='out'){h.v=h.w=h.lv=0;h.th=kind==='in'?-dir*.24*force:.3;h.tw=kind==='in'?-dir*.5:-.6;Object.assign(h,moves[kind].p(0,h.mv))}else h.lv=0}
+ drop:{d:1.35,p:q=>({x:0,y:-.32*(1-q)**3,o:Math.min(1,q/.35)})}};
+function start(i,kind,dir){const h=hang[i];h.mv={kind,dir,f:force};h.t=0;if(kind!=='out'){h.v=h.w=h.lv=0;h.th=kind==='in'?-dir*.24*force:.16;h.tw=kind==='in'?-dir*.5:-.32;Object.assign(h,moves[kind].p(0,h.mv))}else h.lv=0}
 function swing(h,dt){let ax=0;
  if(h.mv){const M=moves[h.mv.kind],x0=h.x;h.t+=dt;const q=Math.min(1,h.t/M.d);Object.assign(h,M.p(q,h.mv));const v=(h.x-x0)/dt;ax=h.t<=dt*1.5?0:(v-h.lv)/dt;h.lv=v;ax*=h.mv.f;if(q===1)h.mv=null}
  h.w+=(-W2*Math.sin(h.th)-1.5*h.w+1.15*ax)*dt;h.th+=h.w*dt;h.v+=(-T2*h.tw-1.7*h.v+1.5*ax)*dt;h.tw+=h.v*dt}
@@ -240,9 +251,8 @@ function glint(i,t){const c=cv.getContext('2d'),S=cv.width,h=hang[i];c.clearRect
  GL[B[i].k].forEach(([x,y,b],k)=>{const a=Math.cos(k*2.399+h.th*11+h.tw*8+mx*2.2+my*1.4+t*.00035),I=Math.max(0,(a-.9)/.1)**1.5*(.45+.55*b)*h.o;if(I<.02)return;const z=S*(.05+.1*I);c.globalAlpha=Math.min(1,I*1.1);c.drawImage(star,x*S-z/2,y*S-z/2,z,z)})}
 function sheen(i,delay){sws[i].querySelector('.sheen')?.remove();const e=document.createElement('div'),u=`url(${IMG[B[i].k]}) center/contain no-repeat`;e.className='sheen';e.style.webkitMask=u;e.style.mask=u;e.innerHTML='<i></i>';sws[i].append(e);
  e.animate([{opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.8},{opacity:0}],{duration:1000,delay});e.firstChild.animate([{transform:'translateX(-90%)'},{transform:'translateX(90%)'}],{duration:1000,delay,easing:'ease-in-out',fill:'both'}).finished.then(()=>e.remove()).catch(()=>{})}
-let cur=5,busy=false,queued=null,token=0,bag=0,total=132,alive=false,auto=0,lastStep=-1e9;
+let cur=5,token=0,bag=0,alive=false,auto=0,lastStep=-1e9;
 const wish=new Set();
-$('ring').innerHTML=Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return `<circle cx="${(12+9*Math.sin(a)).toFixed(2)}" cy="${(12-9*Math.cos(a)).toFixed(2)}" r="${i%3?1.6:2.4}"/>`}).join('');
 $('drop').innerHTML=B.map(b=>`<div class="piece"><div class="sw" style="--ox:${(b.c||[.5,.05])[0]*100}%;--oy:${(b.c||[.5,.05])[1]*100}%"><img alt="${b.n} bracelet" src="${IMG[b.k]}"></div></div>`).join('');
 const pieces=[...$('drop').children],sws=pieces.map(p=>p.firstChild);
 $('track').insertAdjacentHTML('beforeend',B.map((b,i)=>`<button class="th${b.real?' dot':''}" data-i="${i}" aria-label="${b.n}, ${b.m}, ${b.real?'in the shop now':'concept'}"><span class="disc"><img alt="" src="${TH[b.k]}"></span></button>`).join(''));
@@ -252,40 +262,73 @@ function letters(i){$('giant').innerHTML=B[i].n.split(' ').map((w,j)=>`<span cla
 // Both words hang off the gap, so the ring always sits between them, whatever their lengths
 function size(){const g=$('giant');g.style.setProperty('--gs',100);const u=U(),[a,b]=g.children,em=e=>e.offsetWidth/u/100;
  g.style.setProperty('--gs',small.matches?Math.min(74,200/(Math.max(em(a),em(b))+.34)):Math.min(165,526/em(a),452/em(b)))}
-const lab=i=>{const b=B[i];return{num:two(i+1),name:b.n,mood:((b.t||'Concept')+' · '+b.m).toUpperCase(),status:b.real?"In Ashley's shop now.":'A concept design, not in the shop yet.'}};
+const lab=i=>{const b=B[i];return{num:two(i+1),name:b.n,mood:((b.t||'Concept')+' · '+b.m).toUpperCase(),status:b.real?"In Ashley's shop now.":'Concept design · Sample price'}};
 function setText(i){const l=lab(i);for(const k in l)$(k).textContent=l[k]}
 function rail(i,first){const v=$('rail'),cs=getComputedStyle(v),view=v.clientWidth-parseFloat(cs.paddingLeft)*2,t=$('track'),c=th[i].offsetLeft+th[i].offsetWidth/2;
  t.style.transform=`translateX(${-Math.max(0,Math.min(c-view/2,t.offsetWidth-view))}px)`;
  const p=$('pill'),to=`translateX(${c-p.offsetWidth/2}px)`,from=getComputedStyle(p).transform;p.style.transform=to;
  if(!first&&!rm)p.animate([{transform:from},{transform:to}],{duration:750,easing:E.out})}
 function state(i,first){th.forEach((e,j)=>{e.classList.toggle('on',j===i);e.setAttribute('aria-current',j===i)});rail(i,first);
- $('prev').disabled=i===0;$('next').disabled=i===N-1;$('ava').src=TH[B[i].k];$('price').textContent='$'+B[i].p;
+ $('prev').disabled=i===0;$('next').disabled=i===N-1;$('action').textContent=B[i].real?'Add to bag':'Preview in bag';$('price').textContent=(B[i].k==='celestial'?'From $':'$')+B[i].p;
  $('by').setAttribute('aria-pressed',wish.has(i));$('wl').textContent=wish.has(i)?'Saved':'Wishlist';if(!$('pop').hidden)guide();
  document.title=B[i].n+' — Made in the Mood bracelets'}
 function guide(){const b=B[cur];$('pop').innerHTML=`<h2>${b.n}</h2><ul>${(b.s||wrist).map(s=>`<li>${s}</li>`).join('')}</ul><p>${b.x?b.x+' ':''}Measure snugly around your wrist, then add about half an inch.</p>`}
-async function go(i){
- i=Math.max(0,Math.min(N-1,i));if(i===cur)return;if(busy){queued=i;return}
- const old=cur,dir=i>old?1:-1;cur=i;const tk=++token;theme(i);state(i);
- if(rm){pieces[old].classList.remove('on');pieces[i].classList.add('on');letters(i);setText(i);return}
- busy=true;
- pieces.forEach((p,j)=>p.classList.toggle('on',j===i));start(old,'out',dir);hang[i].o=0;
- const landed=new Promise(r=>setTimeout(()=>{if(rm)return r();hang.forEach((h,j)=>{if(j!==i){h.o=0;h.mv=null;pose(j)}});start(i,'in',dir);force=1;sws[i].append(cv);sheen(i,360);setTimeout(r,480)},380));
- $('shadow').animate([{opacity:1},{opacity:.35,offset:.35},{opacity:1}],{duration:1100});
- for(const [k,v] of Object.entries(lab(i))){const e=$(k);e.animate([{transform:'none',opacity:1},{transform:'translateY(-100%)',opacity:0}],{duration:260,easing:'ease-in',fill:'forwards'}).finished.then(x=>{if(tk!==token)return;e.textContent=v;x.cancel();an(e,[{transform:'translateY(100%)',opacity:0},{transform:'none',opacity:1}],{duration:420,easing:E.out})}).catch(()=>{})}
- const cs=[...$('giant').querySelectorAll('.ch')];
- Promise.all(cs.map((c,k)=>c.animate([{transform:getComputedStyle(c).transform},{transform:'translateY(115%)'}],{duration:320,delay:k*16,easing:'cubic-bezier(.5,0,.75,0)',fill:'forwards'}).finished)).then(()=>{if(tk!==token)return;letters(i);rise(820,0,34)}).catch(()=>{});
- await landed;busy=false;if(queued!==null){const q=queued;queued=null;go(q)}}
-function rise(d,delay,st){$('giant').querySelectorAll('.ch').forEach((c,k)=>an(c,[{transform:'translateY(115%)'},{transform:'none'}],{duration:d,delay:delay+k*st,easing:E.exp}))}
-const target=()=>queued??cur;
+// A new selection supersedes the previous reveal, even during the drop.
+
+const panels=[document.querySelector('.sel'),document.querySelector('.details'),...document.querySelectorAll('.act')];
+function clearReveal(){
+  ++token;
+  for(const el of [$('shadow'),$('giant'),$('wrap'),...panels]){
+    for(const animation of el.getAnimations({subtree:true}))animation.cancel();
+  }
+  rest();
+  $('shadow').style.opacity='1';
+  panels.forEach(el=>{el.style.opacity='';el.inert=false});
+}
+async function reveal(first){
+  const id=token,i=cur;
+  $('wrap').setAttribute('aria-hidden','true');
+  $('shadow').style.opacity='0';
+  hang[i].o=0;
+  pieces.forEach(el=>el.style.opacity=0);
+  const controls=first?panels:panels.slice(1);
+  controls.forEach(el=>{el.style.opacity=0;el.inert=true});
+  const chars=[...$('giant').querySelectorAll('.ch')];
+  const duration=first?900:620,delay=first?550:180,spread=first?350:250;
+  const animations=chars.map((el,k)=>an(el,[{transform:'translateY(115%)'},{transform:'none'}],
+    {duration,delay:delay+spread*k/(chars.length-1),easing:E.exp}));
+  try{await Promise.all(animations.map(a=>a.finished))}catch{return}
+  await new Promise(resolve=>setTimeout(resolve,first?300:180));
+  if(id!==token||rm)return;
+  sws[i].append(cv);start(i,'drop',1);sheen(i,720);run();
+  $('shadow').style.opacity='1';
+  an($('shadow'),[{opacity:0,scale:'.55'},{opacity:1,scale:'1'}],{duration:1100,delay:140,easing:E.out});
+  controls.forEach((el,k)=>{
+    el.style.opacity='';el.inert=false;
+    an(el,[{opacity:0},{opacity:1}],{duration:620,delay:240+k*55,easing:E.out});
+  });
+  alive=true;
+  if(first&&auto!==-1)autoplay();
+}
+function go(i){
+  i=Math.max(0,Math.min(N-1,i));if(i===cur)return;
+  const previous=pieces[cur],visible=Number(getComputedStyle(previous).opacity);
+  clearReveal();cur=i;theme(i);state(i);letters(i);setText(i);
+  pieces.forEach((el,j)=>el.classList.toggle('on',j===i));
+  rest();
+  if(rm)return;
+  if(visible>0)an(previous,[{opacity:visible},{opacity:0}],{duration:170});
+  reveal(false);
+}
 const stop=()=>{clearInterval(auto);auto=-1};
-const by=d=>{stop();go(target()+d)};
+const by=d=>{stop();go(cur+d)};
 $('prev').onclick=()=>by(-1);$('next').onclick=()=>by(1);
 $('track').onclick=e=>{const t=e.target.closest('.th');if(t){stop();go(+t.dataset.i)}};
 // Wheel: one bracelet per gesture
 let peak=0,hist=[],armed=true,lastT=0,lastDir=0,timer=0;
 function step(d){lastStep=performance.now();force=Math.min(1.7,1+peak/500);peak=0;by(d)}
 function request(d){const w=1200-(performance.now()-lastStep);clearTimeout(timer);if(w<=0)step(d);else timer=setTimeout(()=>step(d),w)}
-stage.addEventListener('wheel',e=>{if(small.matches)return;e.preventDefault();
+stage.addEventListener('wheel',e=>{if(small.matches||e.ctrlKey||e.metaKey)return;e.preventDefault();
  const f=e.deltaMode===1?33:e.deltaMode===2?innerHeight:1,v=(Math.abs(e.deltaY)>=Math.abs(e.deltaX)?e.deltaY:e.deltaX)*f,a=Math.abs(v),d=Math.sign(v),t=performance.now();if(!a)return;stop();peak=Math.max(peak,a);
  if(t-lastT>180||d!==lastDir){hist=[];armed=true}
  lastT=t;lastDir=d;const prev=hist.at(-1),l4=hist.slice(-4),avg=l4.reduce((s,x)=>s+x,0)/(l4.length||1);
@@ -300,15 +343,14 @@ const save=()=>{stop();wish.has(cur)?wish.delete(cur):wish.add(cur);state(cur,tr
 $('bx').onclick=toggle;$('by').onclick=save;$('bb').onclick=()=>add();
 addEventListener('click',e=>{if(!$('pop').hidden&&!e.target.closest('.pop,#bx'))toggle()});
 addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key.toLowerCase();if(k==='arrowleft'){e.preventDefault();by(-1)}else if(k==='arrowright'){e.preventDefault();by(1)}else if(e.repeat)return;else if(k==='b')add();else if(k==='x')toggle();else if(k==='y')save();else if(k==='escape'&&!$('pop').hidden)toggle()});
-function add(){stop();const b=B[cur],r=$('wrap').getBoundingClientRect(),k=$('bkey').getBoundingClientRect();
+function add(){if($('bb').inert)return;stop();const b=B[cur],r=$('wrap').getBoundingClientRect(),k=$('bkey').getBoundingClientRect();
  if(rm)return land(b);
  const f=document.createElement('div');f.className='flyer';f.style.cssText=`left:0;top:0;width:${r.width}px;height:${r.height}px`;f.innerHTML=`<img alt="" src="${IMG[b.k]}">`;document.body.append(f);
  const ex=k.left+k.width/2-r.width/2,ey=k.top+k.height/2-r.height/2,cx=(r.left+ex)/2+(ex-r.left)*.1,cy=Math.min(r.top,ey)-160;
  f.animate(Array.from({length:17},(_,i)=>{const t=i/16,q=1-t,x=q*q*r.left+2*q*t*cx+t*t*ex,y=q*q*r.top+2*q*t*cy+t*t*ey;return{transform:`translate(${x}px,${y}px) scale(${1-.9*t}) rotate(${-18*t}deg)`,opacity:t>.92?0:1}}),{duration:950,easing:'cubic-bezier(.45,0,.35,1)',fill:'both'}).finished.then(()=>{f.remove();land(b)})}
 function land(b){const g=$('badge');g.textContent=++bag;g.style.transform='scale(1)';an(g,[{transform:'scale(0)'},{transform:'scale(1.35)',offset:.6},{transform:'scale(1)'}],{duration:480});
  an($('bkey'),[{transform:'none'},{transform:'scale(1.28,.8)'},{transform:'scale(.9,1.1)'},{transform:'none'}],{duration:520,easing:'ease-out'});
- const from=total,to=Math.min(150,total+b.p),t0=performance.now();total=to;$('fill').style.width='100%';$('free').textContent='you ship free';
- const tick=t=>{const p=rm?1:Math.min(1,Math.max(0,(t-t0)/900));$('sub').textContent='$'+Math.round(from+(to-from)*(1-(1-p)**3));if(p<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)}
+}
 let mx=0,my=0,tx=0,ty=0;const px=[...document.querySelectorAll('.px')];
 if(matchMedia('(pointer:fine)').matches){addEventListener('pointermove',e=>{if(!rm)hang[cur].w-=Math.max(-.35,Math.min(.35,e.movementX/innerWidth*5));tx=e.clientX/innerWidth*2-1;ty=e.clientY/innerHeight*2-1});document.addEventListener('pointerleave',()=>tx=ty=0)}
 let bt=0;let last=0,running=false;
@@ -323,20 +365,17 @@ function loop(t){if(rm){running=false;rest();$('float').style.transform='';$('sh
  if(cv.parentNode===sws[cur])glint(cur,t);
  $('float').style.transform=`translate3d(${mx*8*u}px,${bob*-5*u}px,0) rotateY(${mx*9}deg) rotateX(${-my*5}deg)`;
  const h=hang[cur];$('shadow').style.scale=`${1+bob*.05-Math.abs(h.th)*.25} 1`;$('shadow').style.translate=`${(h.x-Math.sin(h.th)*.8)*100}% 0`;requestAnimationFrame(loop)}
-const autoplay=()=>{clearInterval(auto);auto=setInterval(()=>go((cur+1)%N),4200)};
-$('play').hidden=!calm;$('play').textContent=rm?'Play motion':'Pause motion';
+const autoplay=()=>{clearInterval(auto);auto=setInterval(()=>go((cur+1)%N),7800)};
+$('play').hidden=false;$('play').textContent=rm?'Play motion':'Pause motion';
 $('play').onclick=()=>{rm=!rm;R.classList.toggle('still',rm);$('play').textContent=rm?'Play motion':'Pause motion';try{localStorage.setItem('mitm-motion',rm?'off':'on')}catch{}
- if(rm){stop();alive=false}else{alive=true;bt=0;hang[cur].o=1;sws[cur].append(cv);run();go((cur+1)%N);autoplay()}};
+ clearReveal();stop();
+ if(rm){alive=false}else{alive=true;bt=0;sws[cur].append(cv);run();autoplay()}};
+stage.addEventListener('pointerdown',stop);
+stage.addEventListener('focusin',stop);
 function relayout(){const z=Math.round($('wrap').offsetWidth*Math.min(2,devicePixelRatio||1));if(cv.width!==z)cv.width=cv.height=z;size();rail(cur,true)}addEventListener('resize',relayout);
 function intro(){if(!stage.classList.contains('pre'))return;relayout();stage.classList.remove('pre');requestAnimationFrame(()=>R.classList.remove('notr'));if(rm)return;
- rise(1000,120,45);const all=[];sws[cur].append(cv);pieces[cur].style.opacity=0;
- setTimeout(()=>{if(!rm){start(cur,'drop',1);sheen(cur,700);run()}else pieces[cur].style.opacity=''},380);
- an($('shadow'),[{opacity:0,transform:'scale(.5,.6)'},{opacity:1,transform:'none'}],{duration:1300,delay:520,easing:E.out});
- // Fades only touch opacity and margin-free transforms on elements that have no positioning transform of their own
- document.querySelectorAll('.an').forEach((e,k)=>{const base=getComputedStyle(e).transform,b=base==='none'?'':base+' ';all.push(an(e,[{opacity:0,transform:`${b}translateY(${14*U()}px)`},{opacity:1,transform:base}],{duration:800,delay:600+k*60,easing:E.out}))});
- th.concat($('prev'),$('next')).forEach((e,k)=>{const b=e.classList.contains('on')?`translateY(${(small.matches?-17:-31)*U()}px) `:'';all.push(an(e,[{opacity:0,transform:b+'scale(.55)'},{opacity:1,transform:b+'scale(1)'}],{duration:700,delay:760+Math.min(k,9)*55,easing:E.spr}))});
- an($('pill'),[{clipPath:'inset(60% 0 0 0 round 999px)'},{clipPath:'inset(0 0 0 0 round 999px)'}],{duration:700,delay:980,easing:E.out});
- Promise.all(all.map(a=>a.finished)).then(()=>{if(rm)return;alive=true;run();if(auto!==-1)autoplay()})}
+ an(stage,[{opacity:0},{opacity:1}],{duration:800,easing:E.out});
+ reveal(true)}
 R.classList.add('notr');theme(cur);pieces[cur].classList.add('on');letters(cur);setText(cur);state(cur,true);
 Promise.race([Promise.all([document.fonts.load('900 20px SG'),pieces[cur].querySelector('img').decode(),...th.slice(2,9).map(t=>t.querySelector('img').decode())]).catch(()=>{}),new Promise(r=>setTimeout(r,2500))]).then(intro);
 setTimeout(intro,4000);
