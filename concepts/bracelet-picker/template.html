@@ -55,8 +55,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .gin{position:absolute;left:0;top:0;font-size:calc(var(--gs)*var(--u));font-weight:900;letter-spacing:-.05em;line-height:1;color:#fff;white-space:nowrap}
 .w{position:absolute;top:-.5em;overflow:hidden;padding:0 .05em .1em .02em;display:block}
 .w.a{right:calc(118*var(--u))}.w.b{left:calc(118*var(--u))}
-.ch{display:inline-block}
-.pre .ch{transform:translateY(105%)}
+.word{display:inline-block}
+.pre .word{transform:translateY(105%)}
 .shadow{width:calc(340*var(--u));height:calc(30*var(--u));z-index:1}
 .shadow i{display:block;width:100%;height:100%;border-radius:50%;filter:blur(calc(3*var(--u)));background:radial-gradient(closest-side,color-mix(in srgb,var(--sh) 34%,transparent),color-mix(in srgb,var(--sh) 12%,transparent) 60%,transparent)}
 .wrap{--sw:400;width:calc(var(--sw)*var(--u));height:calc(var(--sw)*var(--u));z-index:2;perspective:calc(1400*var(--u));touch-action:pan-y}
@@ -258,7 +258,7 @@ const pieces=[...$('drop').children],sws=pieces.map(p=>p.firstChild);
 $('track').insertAdjacentHTML('beforeend',B.map((b,i)=>`<button class="th${b.real?' dot':''}" data-i="${i}" aria-label="${b.n}, ${b.m}, ${b.real?'in the shop now':'concept'}"><span class="disc"><img alt="" src="${TH[b.k]}"></span></button>`).join(''));
 const th=[...document.querySelectorAll('.th')];
 const theme=i=>{THEMES[i].forEach((c,j)=>R.style.setProperty('--'+KEYS[j],c));document.querySelector('meta[name=theme-color]').content=THEMES[i][0]};
-function letters(i){$('giant').innerHTML=B[i].n.split(' ').map((w,j)=>`<span class="w ${j?'b':'a'}">${[...w].map(c=>`<span class="ch">${c}</span>`).join('')}</span>`).join('');size()}
+function letters(i){$('giant').innerHTML=B[i].n.split(' ').map((w,j)=>`<span class="w ${j?'b':'a'}"><span class="word">${w}</span></span>`).join('');size()}
 // Both words hang off the gap, so the ring always sits between them, whatever their lengths
 function size(){const g=$('giant');g.style.setProperty('--gs',100);const u=U(),[a,b]=g.children,em=e=>e.offsetWidth/u/100;
  g.style.setProperty('--gs',small.matches?Math.min(74,200/(Math.max(em(a),em(b))+.34)):Math.min(165,526/em(a),452/em(b)))}
@@ -293,10 +293,10 @@ async function reveal(first){
   pieces.forEach(el=>el.style.opacity=0);
   const controls=first?panels:panels.slice(1);
   controls.forEach(el=>{el.style.opacity=0;el.inert=true});
-  const chars=[...$('giant').querySelectorAll('.ch')];
-  const duration=first?900:620,delay=first?550:180,spread=first?350:250;
-  const animations=chars.map((el,k)=>an(el,[{transform:'translateY(115%)'},{transform:'none'}],
-    {duration,delay:delay+spread*k/(chars.length-1),easing:E.exp}));
+  const words=[...$('giant').querySelectorAll('.word')];
+  const duration=first?1250:870,delay=first?550:180;
+  const animations=words.map(el=>an(el,[{transform:'translateY(115%)'},{transform:'none'}],
+    {duration,delay,easing:'cubic-bezier(.22,.78,.24,1)'}));
   try{await Promise.all(animations.map(a=>a.finished))}catch{return}
   await new Promise(resolve=>setTimeout(resolve,first?300:180));
   if(id!==token||rm)return;
