@@ -1,0 +1,24 @@
+.inspireBar,#inspire,#tones,.pattern,.beadline{display:flex;align-items:center;gap:12px}
+.inspireBar{margin:0 0 12px;gap:16px}
+#inspire,#upload{background:#39281f;color:white;padding:10px 16px}
+#ideas{width:min(880px,96%);max-height:94dvh;overflow:auto;padding:24px}
+#ideas h2{font-size:30px}
+.inspireGrid{display:grid;grid-template-columns:1fr 1.1fr;gap:30px}
+#examples{font-size:13px;margin:9px 0}
+#examples button{border:0;text-decoration:underline;text-underline-offset:3px;padding:5px}
+#sourceFrame{display:grid;place-items:center;background:#faf9f8;border-radius:10px;overflow:hidden}
+#source{max-width:100%;max-height:225px;cursor:crosshair;display:block}
+#feedback{display:block;margin-top:8px}
+#tones{margin:12px 0;gap:7px}
+#tones button{width:18%;height:42px;border:1px solid #0001}
+#tones button[aria-pressed=true]{outline:2px solid #443329;outline-offset:2px}
+#matches{font-size:14px}
+.controls{margin:12px 0;font-size:14px}
+.controls input,.controls select{font-size:16px;padding:7px}
+#aim{width:74px}
+.pattern{display:block;text-align:left;width:100%;margin:9px 0;padding:12px}
+.pattern[aria-pressed=true]{outline:1.5px solid #986746;outline-offset:-1px;background:#fffcf8}
+.pattern b{font:20px Georgia}
+.beadline{gap:0;justify-content:center;min-height:23px;margin:8px 0}
+.beadline img{min-width:0;height:auto}
+@media(max-width:760px){.inspireGrid{grid-template-columns:1fr;gap:22px}.inspireBar{margin:10px 0 0}.inspireBar small{display:none}#inspire{width:100%;justify-content:center}#ideas{padding:15px}#ideas h2{font-size:24px}#source{max-height:160px}#examples{font-size:12px}#examples button{padding:4px}#ideas .controls{flex-wrap:wrap}}

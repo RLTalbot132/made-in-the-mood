@@ -235,6 +235,11 @@ function page({ base, rel, title, desc, ogImage, open, graph, body }) {
   return html;
 }
 
+// Include the interactive bracelet designer in every static build.
+await mkdir(path.join(OUT, 'studio'), { recursive: true });
+for (const file of await readdir(path.join(ROOT, 'src/studio'))) {
+  await copyFile(path.join(ROOT, 'src/studio', file), path.join(OUT, 'studio', file));
+}
 await mkdir(path.join(OUT,'media'), { recursive:true });
 const fontDir = path.join(ROOT,'node_modules/@fontsource-variable/manrope');
 await copyFile(path.join(fontDir,'files/manrope-latin-wght-normal.woff2'),path.join(OUT,'manrope.woff2'));
