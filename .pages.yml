@@ -62,6 +62,15 @@ content:
               label: Candy Jade
       - { name: fresh, label: New arrival, type: boolean, default: false }
       - { name: cover, label: Catalog photo number (starting at 1), type: number }
+      - name: returns
+        label: Return eligibility
+        type: select
+        default: confirm
+        options:
+          values:
+            - { value: confirm, label: Ask Ashley before ordering }
+            - { value: eligible, label: Eligible within 14 days of delivery }
+            - { value: excluded, label: Not eligible for return }
       - name: variants
         type: object
         label: Optional sizes and prices

@@ -69,7 +69,7 @@ function showStack(l){
  const ps=l.pieces.map(id=>product.get(id)).filter(Boolean);
  const rows=ps.map((p,i)=>{
  const sold=p.status==='sold'||p.price==null;
- return '<div class="pick">'+thumb(p)+'<div><label><input type="checkbox" '+(sold?'disabled':'checked')+'> '+h(p.name)+'</label>'+(sold?'<strong>Sold out</strong>':choices(p))+'</div><b></b></div>'
+ return '<div class="pick">'+thumb(p)+'<div><label><input type="checkbox" '+(sold?'disabled':'checked')+'> '+h(p.name)+'</label>'+(sold?'<strong>Sold out</strong>':choices(p))+(p.returns?'<small style="display:block">Returns · '+h(p.returns)+'</small>':'')+'</div><b></b></div>'
  }).join('');
  openPanel(l.name,'<div class="detail">'+image(l)+'<div>'+(l.sample?'<small>Sample stack · Illustrative prices and sizes</small>':'')+rows+'<button id="fitLink">Find my size</button><div class="bar2" aria-live="polite"><span>Subtotal</span><b id="sum"></b></div><button class="btn btn-dark" id="buyStack"></button></div></div>');
  const picks=[...inside.querySelectorAll('.pick')];
@@ -103,8 +103,15 @@ document.addEventListener('click',e=>{if(!e.target.closest('summary'))$('shopMen
 const pages={
 care:['Jewelry Care','<p>A little care goes a long way. To keep your gemstones, freshwater pearls, and gold-filled details looking their best, put your jewelry on after applying lotion or perfume. Take it off before showering, swimming, working out, or sleeping.</p><p>After wearing, gently wipe your piece with a soft, dry cloth and store it separately in a pouch or jewelry box to help prevent scratches. Skip harsh cleaners and ultrasonic cleaners, especially for pieces with pearls.</p>'],
 fit:['Sizing Guide','<p>Wrap a soft measuring tape around your wrist where you’d like your bracelet to sit. Keep the tape comfortably snug without pulling it tight. If you don’t have a measuring tape, use a piece of string, then lay it flat against a ruler.</p><label>Wrist size in inches <input id="inches" type="number" min="1" max="24" step="any" value="6.5"></label><label>Preferred fit <select id="ease"><option value=".25">Snug · add ¼ inch</option><option selected value=".5">Comfortable · add ½ inch</option><option value=".75">Loose · add ¾ inch</option></select></label><output id="recommend"></output><p>Chunky beads can make a bracelet feel tighter than a dainty bracelet of the same length. If you’re between sizes, choose the longer option or reach out for help.</p>'],
-ship:['Shipping & Returns','<p>Contact Ashley for current shipping costs, delivery estimates and return options before placing your order. For help with an existing order, include the piece name and order date.</p><button class="btn btn-dark" id="shippingHelp">Ask Ashley</button>'],
-ask:['Questions & Custom Requests','<form id="request"><label>Your name<input required maxlength="70" name="customer"></label><label>How can we help?<select name="topic"><option>Order question</option><option>Sizing help</option><option>Custom design</option><option>Shipping and returns</option></select></label><label>Message<textarea name="message" rows="5" required maxlength="900"></textarea></label><button class="btn btn-dark">Open email draft</button><p>Send the draft in your email app or write to '+h(D.settings.email)+'.</p></form>']
+ship:['Shipping & Returns',`
+<h3>Shipping</h3>
+<p>Place your order right here on the Made in the Mood website. You’ll see your shipping options and costs at checkout.</p>
+<h3>Returns</h3>
+<p>Items eligible for return must be returned within <strong>14 days of delivery</strong>. Please check the product page for return eligibility before ordering.</p>
+<p>To start a return, reach out through the <button class="policyLink" data-topic="Return request">Contact page</button> with your order number before sending your jewelry back. You’re responsible for return shipping costs and for any loss in value if the item comes back in a different condition than you received it.</p>
+<h3>Need help with your order?</h3>
+<p>If your jewelry arrives damaged or something isn’t right, please reach out through the <button class="policyLink" data-topic="Order issue">Contact page</button> so I can help.</p>`],
+ask:['Questions & Custom Requests','<form id="request"><label>Your name<input required maxlength="70" name="customer"></label><label>How can we help?<select name="topic"><option>Order question</option><option>Sizing help</option><option>Custom design</option><option>Shipping and returns</option><option>Return request</option><option>Order issue</option></select></label><label id="orderField" hidden>Order number<input name="orderId" maxlength="80" pattern=".*\\S.*"></label><label>Message<textarea name="message" rows="5" required maxlength="900"></textarea></label><button class="btn btn-dark">Open email draft</button><p>Send the draft in your email app or write to '+h(D.settings.email)+'.</p></form>']
 };
 function help(k){
  const [title,body]=pages[k];$('helpName').textContent=title;$('guide').innerHTML=body;
@@ -113,8 +120,27 @@ function help(k){
   function rec(){const n=$('inches');$('recommend').textContent=n.value&&n.validity.valid?'Try '+Number((+n.value+ +$('ease').value).toFixed(2))+' inches':'Enter a wrist size.'}
   $('inches').oninput=$('ease').onchange=rec;rec()
  }
- if(k==='ship')$('shippingHelp').onclick=()=>{help('ask');$('request').elements.topic.selectedIndex=3};
- if(k==='ask')$('request').onsubmit=e=>{e.preventDefault();const f=e.target.elements;location.href='mailto:'+D.settings.email+'?subject='+encodeURIComponent(f.topic.value)+'&body='+encodeURIComponent(f.message.value+'\n\n'+f.customer.value)}
+ $('helpBox').scrollTop=0;
+ if(k==='ship')$('guide').querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>{
+   help('ask');const field=$('request').elements.topic;field.value=b.dataset.topic;field.onchange();$('request').elements.customer.focus()
+ });
+ if(k==='ask'){
+  const form=$('request'),f=form.elements;
+  f.topic.onchange=()=>{
+   f.orderId.required=f.topic.value==='Return request';
+   $('orderField').hidden=!f.orderId.required&&f.topic.value!=='Order issue';
+   f.orderId.disabled=$('orderField').hidden;
+  };
+  f.topic.onchange();
+  form.onsubmit=e=>{
+   e.preventDefault();
+   const order=f.orderId.disabled?'':f.orderId.value.trim();
+   const body=[order?'Order number '+order:'',f.message.value,f.customer.value].filter(Boolean).join('\n\n');
+   location.href='mailto:'+D.settings.email+'?subject='+encodeURIComponent(f.topic.value)+'&body='+encodeURIComponent(body)
+  }
+ }
 }
-document.querySelectorAll('[data-info]').forEach(b=>b.onclick=()=>help(b.dataset.info))
+document.addEventListener('click',e=>{const b=e.target.closest('[data-info]');if(b)help(b.dataset.info)})
+if(location.hash==='#shipping-returns')help('ship');
+window.addEventListener('hashchange',()=>{if(location.hash==='#shipping-returns')help('ship')});
 })();

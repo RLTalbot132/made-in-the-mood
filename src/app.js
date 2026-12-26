@@ -205,7 +205,7 @@
     var facts = [];
     if (p.materials) facts.push(el('dt', null, 'Materials'), el('dd', null, p.materials));
     if (p.sizes) facts.push(el('dt', null, 'Sizes'), el('dd', null, p.sizes));
-    facts.push(el('dt', null, 'Availability'), el('dd', null, STATUS[p.status]));
+    facts.push(el('dt', null, 'Availability'), el('dd', null, STATUS[p.status]),el('dt', null, 'Returns'),el('dd', null, p.returns));
     var venmo = (S.links || {}).venmo;
     var ask = el('div', { class: 'pd-ask' },
       p.status === 'sold'
@@ -224,7 +224,7 @@
           el('span', null, typeof p.price === 'number' ? money(p.price) : 'Ask for price'),
           el('span', { class: 'chip' + (p.status === 'ready' ? ' chip-ok' : '') }, STATUS[p.status])),
         p.description ? el('p', { class: 'pd-desc' }, p.description) : null,
-        el('dl', { class: 'facts' }, facts),
+        el('dl', { class: 'facts' }, facts),el('button',{class:'fitLink','data-info':'ship'},'Shipping & Returns'),
         ask));
     window.attachBag(p,ask);
     var d = $('#piece');

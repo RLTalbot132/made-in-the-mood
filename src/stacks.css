@@ -97,3 +97,6 @@ select,#guide input,#guide textarea{max-width:100%;padding:9px;border:1px solid 
 .card-img.photo-box img{object-fit:contain}
 .card-img.photo-box{background:#f9f6f3}
 .card-open .card-name{min-height:2.6em}
+#guide .policyLink{color:var(--btn);background:none;border:0;font:inherit;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#guide h3{font:600 19px/1.4 Manrope,sans-serif;margin:20px 0 8px}
+#guide p{line-height:1.65;margin:0 0 16px}

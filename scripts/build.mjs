@@ -73,6 +73,7 @@ for (const f of files) {
   pieces.push({
     options: (raw.variants || []).map(v => [str(v.size), Number(v.price)]).filter(([size,price]) => size && Number.isFinite(price) && price>0),
     cover: Number(raw.cover || covers[Object.keys(covers).find(prefix=>slug.startsWith(prefix))] || 1)-1,
+    returns: raw.returns === 'eligible' ? 'Eligible within 14 days of delivery' : raw.returns === 'excluded' ? 'Not eligible for return' : 'Ask Ashley before ordering',
     slug, name, fresh: raw.fresh === true,
     collection: COLLECTIONS.includes(raw.collection) ? raw.collection : '',
     type: TYPES.includes(raw.type) ? raw.type : 'other',
@@ -145,7 +146,7 @@ function pieceHtml(p, base) {
   const tile3d = p.model3d ? `<button type="button" class="pd-thumb pd-thumb-3d" aria-label="View ${esc(p.name)} in 3D" aria-current="false" data-3d="${esc(base + p.model3d)}">${ICON3D}<span>3D</span></button>` : '';
   const thumbs = p.photos.length > 1 || tile3d ? `<div class="pd-thumbs">${p.photos.map((ph, i) =>
     `<button type="button" class="pd-thumb" aria-label="Photo ${i + 1} of ${p.photos.length}" aria-current="${i === 0}" data-large="${esc(base + ph.large)}" data-alt="${esc(`${p.name}, photo ${i + 1}`)}"><img src="${esc(base + ph.small)}" alt="" width="600" height="600" loading="lazy"></button>`).join('')}${tile3d}</div>` : '';
-  const facts = [p.materials && ['Materials', p.materials], p.sizes && ['Sizes', p.sizes], ['Availability', STATUS_LABEL[p.status]]]
+  const facts = [p.materials && ['Materials', p.materials], p.sizes && ['Sizes', p.sizes], ['Availability', STATUS_LABEL[p.status]], ['Returns',p.returns]]
     .filter(Boolean).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
   const email = settings.email;
   const ask = [
@@ -163,7 +164,7 @@ function pieceHtml(p, base) {
 <h1 id="piece-title">${esc(p.name)}</h1>
 <div class="pd-price"><span>${p.price == null ? 'Ask for price' : priceText(p)}</span><span class="chip${p.status === 'ready' ? ' chip-ok' : ''}">${STATUS_LABEL[p.status]}</span></div>
 ${p.description ? `<p class="pd-desc">${esc(p.description)}</p>` : ''}
-<dl class="facts">${facts}</dl>
+<dl class="facts">${facts}</dl><button class="fitLink" data-info="ship">Shipping &amp; Returns</button>
 <div class="pd-ask">${ask}</div>
 </div>
 </article>
