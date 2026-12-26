@@ -173,6 +173,7 @@ items.forEach(([name,col,mm,price],i)=>{
  let action=btn.onclick;btn.onclick=()=>{action();if(!reduced())beginMotion(sel)};$('palette').append(btn)
 });
 function estimate(){
+ $('sharePattern').disabled=!beads.length;
  let n=beads.length,mm=total(),inside=Math.max(0,mm-pi*Math.max(0,...beads.map(i=>items[i][2])))/25.4,diff=$('size').valueAsNumber-inside,valid=$('size').validity.valid&&Number.isFinite(diff);
  $('length').textContent=n+' beads · ≈ '+inside.toFixed(2)+' in inside';
  $('price').textContent=money(cost());$('fit').className=valid&&Math.abs(diff)<.10?'good':'';
@@ -207,7 +208,7 @@ $('load').onclick=()=>{try{let s=JSON.parse(localStorage.getItem(key));if(!s){$(
 function details(){return $('summary').textContent+'\n\nNotes: '+$('notes').value}
 $('notes').oninput=()=>$('mail').href='mailto:Madeinthemood26@gmail.com?subject=Bracelet%20design%20inquiry&body='+encodeURIComponent(details());
 $('show').onclick=()=>{
- setSpin(false);let old=[sel,tilt,yaw,gap];sel=-1;tilt=.45;yaw=gap=0;draw();$('photo').src=V.toDataURL();[sel,tilt,yaw,gap]=old;draw();
+ stopMotion();setSpin(false);let old=[sel,tilt,yaw,gap];sel=-1;tilt=.45;yaw=gap=0;draw();$('photo').src=V.toDataURL();[sel,tilt,yaw,gap]=old;draw();
  let list=items.map(([name,c,mm,p],i)=>{let count=beads.filter(k=>k===i).length;return count?count+' × '+name+' ('+mm+' mm) · '+money(p*count):''}).filter(Boolean);
  $('summary').textContent='Stretch bracelet · Sample estimate '+money(cost())+'\nTarget inside length: '+$('size').value+' in\n'+$('length').textContent+'\n'+$('fit').textContent+'\n\n'+list.join('\n')+'\nCord and assembly · $18\n\nStringing order ('+total()+' mm of beads)\n'+beads.map(k=>items[k][0]).join(' → ')+'\n\nPlease confirm materials, fit and pricing.';
  $('notes').oninput();$('copy').textContent='Copy details';$('review').showModal()
@@ -226,3 +227,73 @@ if(colors.has(mood)){
  $('status').textContent='A starting design inspired by your chosen colors.';
 }
 render()
+
+// Versioned links carry material IDs only. Never serialize the editor or a photo.
+function patternLink(){
+ const url=new URL('./',location.href);
+ url.hash='design=v1-'+beads.map(n=>n.toString(12)).join('');
+ return url.href;
+}
+function openPattern(){
+ if(!location.hash.startsWith('#design='))return;
+ const info=$('sharedInfo'),match=/^#design=v1-([0-9ab]{1,64})$/.exec(location.hash);
+ info.hidden=false;
+ if(!match){info.textContent='This design link is incomplete. Ask the sender for a new link.';return}
+ past.push(snap());future=[];
+ restore({beads:Array.from(match[1],c=>parseInt(c,12)),sel:0,preset:4});
+ info.textContent='Someone shared a design with you. Make it yours and choose your own size.';
+}
+openPattern();
+window.addEventListener('hashchange',openPattern);
+function braceletCard(landscape=false){
+ const card=document.createElement('canvas'),g=card.getContext('2d');
+ card.width=landscape?1200:1080;card.height=landscape?630:1080;
+ const w=card.width,h=card.height,x=landscape?866:w/2,y=landscape?310:514;
+ const bg=g.createLinearGradient(0,0,w,h);
+ bg.addColorStop(0,'#fffaf2');bg.addColorStop(1,'#f6e4dc');
+ g.fillStyle=bg;g.fillRect(0,0,w,h);
+ g.textAlign=landscape?'left':'center';g.fillStyle='#422e26';
+ const left=landscape?76:w/2;
+ function line(text,size,height,weight=500){
+   g.font=weight+' '+size+'px Manrope, sans-serif';g.fillText(text,left,height);
+ }
+ line('MADE  IN  THE  MOOD',landscape?28:32,landscape?143:109,700);
+ if(landscape){line('Design your own',56,286);line('gemstone bracelet',56,358)}
+ else line('Designed by me',54,903);
+ line('madeinthemoodjewelry.com/studio',landscape?24:31,landscape?495:983);
+ const radius=landscape?222:310,mm=Math.max(118,total());
+ g.beginPath();g.arc(x,y,radius,0,tau);g.strokeStyle='#d5b792';g.lineWidth=3;g.stroke();
+ let offset=0;
+ beads.forEach((k,i)=>{
+  const d=items[k][2],a=tau*(offset+d/2)/mm,r=radius*pi*d/mm;
+  offset+=d;g.shadowColor='#43251355';g.shadowOffsetY=8;g.shadowBlur=10;
+  g.drawImage(gem(k,i%5),x+radius*Math.sin(a)-r,y+radius*Math.cos(a)-r,2*r,2*r);
+ });
+ return card;
+}
+const shareBox=$('shareBox');
+$('dismissShare').onclick=()=>shareBox.close();
+$('sharePattern').onclick=async()=>{
+ await document.fonts.ready;
+ $('cardPreview').src=braceletCard().toDataURL();
+ $('shareStatus').textContent='';
+ $('manualLink').hidden=true;
+ $('manualLink').value=patternLink();
+ $('sendPattern').hidden=!navigator.share;
+ shareBox.showModal();
+};
+function manualCopy(){
+ const field=$('manualLink');field.hidden=false;field.focus();field.select();
+ $('shareStatus').textContent='Select and copy the link above.';
+}
+$('copyPattern').onclick=async()=>{
+ try{await navigator.clipboard.writeText(patternLink());$('shareStatus').textContent='Design link copied.'}
+ catch{manualCopy()}
+};
+$('sendPattern').onclick=async()=>{
+ try{await navigator.share({title:'My bracelet · Made in the Mood',text:'Here’s my bracelet. What would you change?',url:patternLink()})}
+ catch(e){if(e.name!=='AbortError')manualCopy()}
+};
+$('saveCard').onclick=()=>{
+ const a=document.createElement('a');a.download='Made-in-the-Mood-bracelet.png';a.href=$('cardPreview').src;a.click();
+};

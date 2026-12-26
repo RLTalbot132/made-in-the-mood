@@ -238,7 +238,37 @@ function page({ base, rel, title, desc, ogImage, open, graph, body }) {
 // Include the interactive bracelet designer in every static build.
 await mkdir(path.join(OUT, 'studio'), { recursive: true });
 for (const file of await readdir(path.join(ROOT, 'src/studio'))) {
-  await copyFile(path.join(ROOT, 'src/studio', file), path.join(OUT, 'studio', file));
+  const source = path.join(ROOT, 'src/studio', file);
+  const dest = path.join(OUT, 'studio', file);
+  if (file !== 'index.html') {
+    await copyFile(source, dest);
+    continue;
+  }
+  const url = ORIGIN ? abs('studio/') : './';
+  const title = 'Design Your Own Gemstone Bracelet | Made in the Mood';
+  const description = 'Choose gemstones or match colors from a favorite photo. Watch your bracelet take shape, share the pattern, or ask Ashley to make it by hand in Utah.';
+  const image = ORIGIN ? abs('studio/studio-card.jpg') : 'studio-card.jpg';
+  const schema = ld([{ '@type': 'WebApplication', name: 'Made in the Mood Bracelet Studio',
+    url, description, image, applicationCategory: 'DesignApplication', operatingSystem: 'Any',
+    publisher: { '@id': STORE_ID } }, storeLd]);
+  const html = (await readFile(source, 'utf8')).replace('<title>Bracelet Studio · Made in the Mood</title>', `
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(description)}">
+<link rel="canonical" href="${esc(url)}">
+<meta property="og:site_name" content="Made in the Mood">
+<meta property="og:type" content="website">
+<meta property="og:url" content="${esc(url)}">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:image" content="${esc(image)}">
+<meta property="og:image:alt" content="A colorful gemstone pattern made in the Bracelet Studio">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="${esc(image)}">
+<meta name="twitter:title" content="${esc(title)}">
+<meta name="twitter:description" content="${esc(description)}">
+<link rel="icon" href="../media/site/logo.jpg">
+${schema}`);
+  await writeFile(dest,html);
 }
 await mkdir(path.join(OUT,'media'), { recursive:true });
 const fontDir = path.join(ROOT,'node_modules/@fontsource-variable/manrope');
@@ -267,7 +297,7 @@ for (const p of pieces) {
 }
 
 // ---------- crawler files ----------
-const urls = [abs(''), ...pieces.map((p) => abs(`pieces/${p.slug}/`))];
+const urls = [abs(''), abs('studio/'), ...pieces.map((p) => abs(`pieces/${p.slug}/`))];
 await writeFile(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${esc(u)}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 const AI_BOTS = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot-Extended', 'Bingbot'];
 await writeFile(path.join(OUT, 'robots.txt'), `# Made in the Mood welcomes search engines and AI assistants.\n${AI_BOTS.map((b) => `User-agent: ${b}\nAllow: /`).join('\n\n')}\n\nUser-agent: *\nAllow: /\n\nSitemap: ${abs('sitemap.xml')}\n`);
@@ -276,6 +306,8 @@ await writeFile(path.join(OUT, 'llms.txt'), [
   '# Made in the Mood', '',
   `> ${DEFAULT_DESC}`, '',
   'Made in the Mood is a small jewelry studio run by Ashley in Utah. She makes playful, easy-to-wear pieces and bold statement designs from gemstones, pearls, Czech glass and handmade beads. Customers order by email and pay by Venmo, or buy through her Etsy shop. Custom designs are welcome.', '',
+  '## Design a bracelet', '',
+  `[Bracelet Studio](${abs('studio/')}) — Choose stones or use colors from a photo. Share an editable bead pattern or email Ashley for a custom bracelet. Prices are estimates until Ashley confirms materials and fit.`, '',
   '## Pieces', '',
   ...pieces.map((p) => `- [${p.name}](${abs(`pieces/${p.slug}/`)}): ${[TYPE_LABEL[p.type], priceText(p), STATUS_LABEL[p.status]].filter(Boolean).join(', ')}. ${md(p.description).slice(0, 180)}${md(p.description).length > 180 ? '…' : ''}`),
   '', '## Ordering', '',
