@@ -17,7 +17,7 @@
 <link rel="preload" href="{{BASE}}manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{BASE}}style.css?v={{VERSION}}">
 {{JSONLD}}
-</head>
+<link rel="stylesheet" href="{{BASE}}stacks.css?v={{VERSION}}"></head>
 <body class="{{BODY_CLASS}}">
 <div id="app">
 <header id="top" class="masthead" data-tone="{{TONE}}">
@@ -25,13 +25,11 @@
 <nav class="nav" aria-label="Main">
 <a class="brand" href="{{BASE}}#top"><img src="{{BASE}}media/site/wordmark.png" width="548" height="235" alt="Made in the Mood, choose your mood"></a>
 <div class="nav-links">
-<a href="{{BASE}}#shop">Shop</a>
-<a href="{{BASE}}studio/">Design Studio</a>
-<a href="{{BASE}}#custom">Custom designs</a>
-<a href="{{BASE}}#about">Meet Ashley</a>
-<a href="{{BASE}}#how">How to order</a>
-<a class="btn btn-dark btn-sm" data-mail="general" href="#contact">Email Ashley</a>
-</div>
+<details id="shopMenu"><summary>Shop</summary><div>
+<a href="#shop" data-filter="all">Shop All</a><a href="#arrivals">New Arrivals</a>
+<a href="#shop" data-filter="bracelet">Bracelets</a><a href="#shop" data-filter="necklace">Necklaces</a><a id="ear" hidden href="#shop" data-filter="earrings">Earrings</a></div></details>
+<a href="{{BASE}}#stacks">Mood Stacks</a><a href="#about">About</a><a href="#contact">Contact</a>
+<button id="openBag" aria-label="Shopping bag"><svg viewBox="0 0 24 24" width="22" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 7h16l1 15H3zM8 9V5a4 4 0 0 1 8 0v4"/></svg><span id="count">0</span></button></div>
 </nav>
 </div>
 {{SHOWCASE}}
@@ -39,15 +37,12 @@
 <main id="main">
 {{PIECE_SECTION}}
 
-<section class="promise" aria-label="What to expect">
-<div class="wrap">
-<div><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path class="dia" d="M6 0l6 6-6 6-6-6z"/></svg>Color</div>
-<div><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path class="dia" d="M6 0l6 6-6 6-6-6z"/></svg>Texture</div>
-<div><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path class="dia" d="M6 0l6 6-6 6-6-6z"/></svg>Jewelry that feels personal</div>
-<div><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path class="dia" d="M6 0l6 6-6 6-6-6z"/></svg>Designed and assembled by hand in Utah</div>
-</div>
+<section class="wrap feature" id="stacks">
+<p class="eyebrow">The signature collection</p><h2 class="h2">Mood Stacks</h2>
+<p>Find a stack that feels like you.</p>
+<div id="looksGrid"></div>
 </section>
-
+<section class="wrap feature" id="arrivals"><h2 class="h2">New Arrivals</h2><div class="grid" id="fresh"></div></section>
 <section id="shop" class="wrap shop">
 <div class="shop-head">
 <div>
@@ -61,7 +56,7 @@
 <div id="shop-empty" class="empty" hidden><p id="shop-empty-text"></p></div>
 </section>
 
-<section id="candy-jade" class="wrap" data-needs-collection="candy-jade">
+<section style="display:none" id="candy-jade" class="wrap" data-needs-collection="candy-jade">
 <div class="feature">
 <div id="cj-photo" class="feature-photo photo-box ph"></div>
 <div class="feature-copy">
@@ -77,7 +72,7 @@
 </section>
 
 
-<section id="mood" class="wrap shop">
+<section hidden id="mood" class="wrap shop">
 <div class="mood-box">
 <p class="eyebrow">Choose your mood</p>
 <h2 class="h2">What are you in the mood for?</h2>
@@ -91,30 +86,6 @@
 <div class="mood-send">
 <a id="mood-send" class="btn btn-dark" href="#contact">Email Ashley my mood</a>
 <p id="mood-summary" aria-live="polite"></p>
-</div>
-</div>
-</section>
-
-<section id="custom" class="wrap shop">
-<div class="custom-box">
-<div>
-<p class="eyebrow">Custom designs</p>
-<h2 class="h2">Make it yours.</h2>
-<p style="margin:0 0 28px">Choose your stones or start with a favorite photo. Watch the robot arms assemble your bracelet, then share your design with Ashley. Have a necklace or another idea in mind? Email Ashley to get started.</p>
-<div style="display:flex;flex-wrap:wrap;gap:12px">
-<a class="btn btn-gold" href="{{BASE}}studio/">Design a bracelet →</a>
-<a class="btn btn-ghost-deep" data-mail="custom" href="#contact">Email Ashley</a>
-</div>
-</div>
-<div>
-<p style="margin:0 0 12px;font-weight:600;color:var(--deep-ink)">A good first email includes</p>
-<ul>
-<li>The colors or mood you are after</li>
-<li>Bracelet or necklace</li>
-<li>Your size</li>
-<li>The occasion, and when you need it</li>
-<li>Any photos that inspire you</li>
-</ul>
 </div>
 </div>
 </section>
@@ -150,6 +121,7 @@
 </main>
 <footer id="contact" class="band-deep">
 <div class="wrap">
+<nav class="help" aria-label="Customer service"><button data-info="care">Jewelry Care</button><button data-info="fit">Sizing Guide</button><button data-info="ship">Shipping &amp; Returns</button><button data-info="ask">Questions &amp; Custom Requests</button></nav>
 <div class="foot">
 <div>
 <img class="foot-logo" src="{{BASE}}media/site/logo.jpg" alt="Made in the Mood monogram">
@@ -162,6 +134,8 @@
 </div>
 </footer>
 
+<dialog id="panel" aria-labelledby="panelName"><div class="pad"><div class="bar2"><h2 id="panelName"></h2><button data-close aria-label="Close panel">✕</button></div><div id="inside"></div></div></dialog>
+<dialog id="helpBox" aria-labelledby="helpName"><div class="pad"><div class="bar2"><h2 id="helpName"></h2><button data-close aria-label="Close guide">✕</button></div><div id="guide"></div></div></dialog>
 <dialog id="piece" aria-labelledby="pd-name">
 <div class="dlg-head"><span class="eyebrow" style="margin:0">Made in the Mood</span><button type="button" class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div>
 <div id="pd-body" class="pd"></div>
@@ -173,5 +147,5 @@
 </div>
 <script>window.MITM={{CATALOG}};</script>
 <script src="{{BASE}}app.js?v={{VERSION}}"></script>
-</body>
+<script src="{{BASE}}stacks.js?v={{VERSION}}"></script></body>
 </html>

@@ -139,13 +139,13 @@
   function renderShop() {
     var counts = {};
     PIECES.forEach(function (p) { counts[p.type] = (counts[p.type] || 0) + 1; if (p.collection) counts[p.collection] = (counts[p.collection] || 0) + 1; });
-    var opts = [{ key: 'all', name: 'All pieces' }].concat(TYPES.filter(function (c) { return counts[c.key]; }), COLLECTIONS.filter(function (c) { return counts[c.key]; }));
+    var opts = [{ key: 'all', name: 'Shop All' },{key:'bracelet',name:'Bracelets'}].concat(TYPES.filter(function (c) { return !['set','bracelet','wrap'].includes(c.key)&&counts[c.key]; }), COLLECTIONS.filter(function (c) { return !['set','bracelet','wrap'].includes(c.key)&&counts[c.key]; }));
     if (!opts.some(function (o) { return o.key === filter; })) filter = 'all';
     var box = $('#shop-filters');
     box.replaceChildren.apply(box, opts.length > 2 ? opts.map(function (o) {
       return el('button', { type: 'button', class: 'pill', 'aria-pressed': String(filter === o.key), onclick: function () { filter = o.key; renderShop(); } }, o.name);
     }) : []);
-    var shown = PIECES.filter(function (p) { return filter === 'all' || p.type === filter || p.collection === filter; });
+    var shown = PIECES.filter(function (p) { return filter === 'all' || (filter==='bracelet'&&['set','wrap'].includes(p.type)) || p.type === filter || p.collection === filter; });
     var grid = $('#shop-grid');
     grid.replaceChildren.apply(grid, shown.map(card));
     grid.hidden = shown.length === 0;
@@ -154,7 +154,7 @@
   }
 
   function card(p) {
-    var cover = p.photos[0];
+    var cover = p.photos[p.cover] || p.photos[0];
     var img = el('span', { class: 'card-img photo-box' }, cover
       ? el('img', { src: src(cover.small), alt: '', loading: 'lazy' })
       : el('span', { class: 'initial', 'aria-hidden': 'true' }, (p.name || '?').charAt(0)));
@@ -226,6 +226,7 @@
         p.description ? el('p', { class: 'pd-desc' }, p.description) : null,
         el('dl', { class: 'facts' }, facts),
         ask));
+    window.attachBag(p,ask);
     var d = $('#piece');
     if (!d.open) d.showModal();
     if (push) { try { history.pushState({ piece: p.slug }, '', pieceUrl(p)); } catch (e) {} }
@@ -243,6 +244,14 @@
     a.addEventListener('click', function () { filter = a.getAttribute('data-filter'); renderShop(); });
   });
 
+  document.querySelector('#ear').hidden=!PIECES.some(p=>p.type==='earrings'&&p.status!=='sold');
+  let fresh=PIECES.filter(p=>p.fresh&&p.status!=='sold');
+  if(!fresh.length&&D.review) {
+    fresh=PIECES.filter(p=>p.status!=='sold').slice(0,4);
+    $('#arrivals h2').insertAdjacentHTML('afterend','<small>Preview selection · awaiting Ashley’s picks</small>');
+  }
+  if(!fresh.length)$('#arrivals').hidden=true;
+  fresh.forEach(p=>$('#fresh').append(card(p)));
   renderStatic();
   renderShop();
   renderMood();

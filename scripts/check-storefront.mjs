@@ -32,16 +32,6 @@ for(const rel of ['index.html',...pieces.map(p=>'pieces/'+p.slug+'/index.html')]
 }
 console.log('Verified '+pieces.length+' products, '+slides.length+' features and local page assets.');
 
-const studioPage=read(new URL('studio/index.html',site));
-const sitemap=read(new URL('sitemap.xml',site));
-const canonical=studioPage.match(/rel="canonical" href="([^"]+)"/)[1];
-const schema=JSON.parse(studioPage.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]);
-assert.equal(schema['@graph'][0]['@type'],'WebApplication');
-assert.equal(schema['@graph'][0].url,canonical);
-assert(sitemap.includes('<loc>'+(canonical==='./'?'studio/':canonical)+'</loc>'));
-assert(read(new URL('llms.txt',site)).includes('studio/'));
-assert(studioPage.includes('name="description"'));
-assert(studioPage.includes('property="og:image"'));
-assert(studioPage.includes('id="sharePattern"'));
-assert(existsSync(new URL('studio/studio-card.jpg',site)));
-console.log('Verified studio discovery, link preview and sharing controls.');
+assert(home.includes('id="stacks"') && !home.includes('href="studio/'));
+assert(!read(new URL('sitemap.xml',site)).includes('/studio/'));
+assert(!existsSync(new URL('studio/index.html',site)));

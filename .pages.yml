@@ -60,6 +60,15 @@ content:
           values:
             - value: candy-jade
               label: Candy Jade
+      - { name: fresh, label: New arrival, type: boolean, default: false }
+      - { name: cover, label: Catalog photo number (starting at 1), type: number }
+      - name: variants
+        type: object
+        label: Optional sizes and prices
+        list: true
+        fields:
+          - { name: size, label: Size, type: string, required: true }
+          - { name: price, label: Price, type: number, required: true }
       - name: price
         label: Price in dollars
         type: number
@@ -135,3 +144,17 @@ content:
         label: Your story
         type: text
         description: Two or three sentences about how you started making jewelry. Shows under "Hi, I am Ashley."
+
+  - name: stacks
+    label: Mood Stacks
+    type: file
+    path: content/stacks.json
+    fields:
+      - name: looks
+        label: Stack lookbook
+        type: object
+        list: true
+        fields:
+          - { name: name, label: Stack name, type: string, required: true }
+          - { name: photo, label: Wrist photograph, type: image, required: true }
+          - { name: pieces, label: Bracelet filenames without .json, type: string, list: true }

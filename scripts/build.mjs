@@ -57,6 +57,7 @@ for (const k of ['email', 'venmo', 'instagram', 'tiktok', 'etsy', 'turnaround', 
 
 const pieceDir = path.join(ROOT, 'content/pieces');
 const files = existsSync(pieceDir) ? (await readdir(pieceDir)).filter((f) => f.endsWith('.json')).sort() : [];
+const covers = {'celestial-bond':2,'electric-tide':2,'golden-hour':2,'woodland-fairy':2,'sugar-rush':2,'rainbow-in-bloom':3,'java-after-dark':4,'wildflower':2};
 const pieces = [];
 const used = new Set();
 for (const f of files) {
@@ -70,7 +71,9 @@ for (const f of files) {
   const photoRefs = Array.isArray(raw.photos) ? raw.photos : raw.photos ? [raw.photos] : [];
   const photos = (await Promise.all(photoRefs.map(processPhoto))).filter(Boolean);
   pieces.push({
-    slug, name,
+    options: (raw.variants || []).map(v => [str(v.size), Number(v.price)]).filter(([size,price]) => size && Number.isFinite(price) && price>0),
+    cover: Number(raw.cover || covers[Object.keys(covers).find(prefix=>slug.startsWith(prefix))] || 1)-1,
+    slug, name, fresh: raw.fresh === true,
     collection: COLLECTIONS.includes(raw.collection) ? raw.collection : '',
     type: TYPES.includes(raw.type) ? raw.type : 'other',
     etsy: /^https:\/\/(www\.)?etsy\.com\//.test(str(raw.etsy)) ? str(raw.etsy) : '',
@@ -128,7 +131,7 @@ const sameAs = ['etsy', 'instagram', 'tiktok'].map((k) => settings.links[k]?.url
 const STORE_ID = abs('#store'), PERSON_ID = abs('#ashley');
 
 function cardHtml(p, base) {
-  const cover = p.photos[0];
+  const cover = p.photos[p.cover] || p.photos[0];
   const img = cover
     ? `<img src="${esc(base + cover.small)}" alt="" width="600" height="600" loading="lazy" decoding="async">`
     : `<span class="initial" aria-hidden="true">${esc(p.name.charAt(0))}</span>`;
@@ -222,7 +225,7 @@ function showcase() {
 }
 
 function page({ base, rel, title, desc, ogImage, open, graph, body }) {
-  const data = JSON.stringify({ base, open: open || null, settings, pieces }).replace(/</g, '\\u003c');
+  const data = JSON.stringify({ base, open: open || null, settings, pieces, lookbook, review }).replace(/</g, '\\u003c');
   const og = abs(ogImage || 'media/site/banner.jpg');
   const vars = {
     SHOWCASE: open ? '' : showcase(), TONE: open ? '' : features[0]?.key || '',
@@ -235,41 +238,19 @@ function page({ base, rel, title, desc, ogImage, open, graph, body }) {
   return html;
 }
 
-// Include the interactive bracelet designer in every static build.
-await mkdir(path.join(OUT, 'studio'), { recursive: true });
-for (const file of await readdir(path.join(ROOT, 'src/studio'))) {
-  const source = path.join(ROOT, 'src/studio', file);
-  const dest = path.join(OUT, 'studio', file);
-  if (file !== 'index.html') {
-    await copyFile(source, dest);
-    continue;
+// Keep studio source archived outside the storefront output.
+const lookbook = await readJson(path.join(ROOT,'content/stacks.json'), {});
+for (const look of lookbook.looks || []) {
+  const image = await processPhoto(look.photo);
+  if (!image || !look.name || !look.pieces?.length) throw Error('Incomplete Mood Stack: ' + look.name);
+  look.photo = image.large;
+  for (const id of look.pieces) {
+    const piece = pieces.find(p => p.slug === id && p.type === 'bracelet');
+    if (!piece || piece.price == null) throw Error('Check bracelet and price: ' + id);
   }
-  const url = ORIGIN ? abs('studio/') : './';
-  const title = 'Design Your Own Gemstone Bracelet | Made in the Mood';
-  const description = 'Choose gemstones or match colors from a favorite photo. Watch your bracelet take shape, share the pattern, or ask Ashley to make it by hand in Utah.';
-  const image = ORIGIN ? abs('studio/studio-card.jpg') : 'studio-card.jpg';
-  const schema = ld([{ '@type': 'WebApplication', name: 'Made in the Mood Bracelet Studio',
-    url, description, image, applicationCategory: 'DesignApplication', operatingSystem: 'Any',
-    publisher: { '@id': STORE_ID } }, storeLd]);
-  const html = (await readFile(source, 'utf8')).replace('<title>Bracelet Studio · Made in the Mood</title>', `
-<title>${esc(title)}</title>
-<meta name="description" content="${esc(description)}">
-<link rel="canonical" href="${esc(url)}">
-<meta property="og:site_name" content="Made in the Mood">
-<meta property="og:type" content="website">
-<meta property="og:url" content="${esc(url)}">
-<meta property="og:title" content="${esc(title)}">
-<meta property="og:description" content="${esc(description)}">
-<meta property="og:image" content="${esc(image)}">
-<meta property="og:image:alt" content="A colorful gemstone pattern made in the Bracelet Studio">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="${esc(image)}">
-<meta name="twitter:title" content="${esc(title)}">
-<meta name="twitter:description" content="${esc(description)}">
-<link rel="icon" href="../media/site/logo.jpg">
-${schema}`);
-  await writeFile(dest,html);
 }
+const review = process.env.STACK_REVIEW === '1' && existsSync(path.join(ROOT,'.review.webp'));
+if(review) await copyFile(path.join(ROOT,'.review.webp'),path.join(OUT,'review.webp'));
 await mkdir(path.join(OUT,'media'), { recursive:true });
 const fontDir = path.join(ROOT,'node_modules/@fontsource-variable/manrope');
 await copyFile(path.join(fontDir,'files/manrope-latin-wght-normal.woff2'),path.join(OUT,'manrope.woff2'));
@@ -297,7 +278,7 @@ for (const p of pieces) {
 }
 
 // ---------- crawler files ----------
-const urls = [abs(''), abs('studio/'), ...pieces.map((p) => abs(`pieces/${p.slug}/`))];
+const urls = [abs(''), ...pieces.map((p) => abs(`pieces/${p.slug}/`))];
 await writeFile(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${esc(u)}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 const AI_BOTS = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot-Extended', 'Bingbot'];
 await writeFile(path.join(OUT, 'robots.txt'), `# Made in the Mood welcomes search engines and AI assistants.\n${AI_BOTS.map((b) => `User-agent: ${b}\nAllow: /`).join('\n\n')}\n\nUser-agent: *\nAllow: /\n\nSitemap: ${abs('sitemap.xml')}\n`);
@@ -306,8 +287,7 @@ await writeFile(path.join(OUT, 'llms.txt'), [
   '# Made in the Mood', '',
   `> ${DEFAULT_DESC}`, '',
   'Made in the Mood is a small jewelry studio run by Ashley in Utah. She makes playful, easy-to-wear pieces and bold statement designs from gemstones, pearls, Czech glass and handmade beads. Customers order by email and pay by Venmo, or buy through her Etsy shop. Custom designs are welcome.', '',
-  '## Design a bracelet', '',
-  `[Bracelet Studio](${abs('studio/')}) — Choose stones or use colors from a photo. Share an editable bead pattern or email Ashley for a custom bracelet. Prices are estimates until Ashley confirms materials and fit.`, '',
+  '## Mood Stacks', '', `[Shop bracelet stacks](${abs('#stacks')}) and ask Ashley about individual pieces.`, '',
   '## Pieces', '',
   ...pieces.map((p) => `- [${p.name}](${abs(`pieces/${p.slug}/`)}): ${[TYPE_LABEL[p.type], priceText(p), STATUS_LABEL[p.status]].filter(Boolean).join(', ')}. ${md(p.description).slice(0, 180)}${md(p.description).length > 180 ? '…' : ''}`),
   '', '## Ordering', '',
@@ -324,7 +304,7 @@ for (const p of pieces) {
   await mkdir(path.join(OUT, '3d', p.slug), { recursive: true });
   await copyFile(path.join(ROOT, 'src/3d', `${p.slug}.html`), path.join(OUT, '3d', p.slug, 'index.html'));
 }
-for (const f of ['style.css', 'app.js']) await copyFile(path.join(ROOT, 'src', f), path.join(OUT, f));
+for (const f of ['style.css', 'app.js', 'stacks.css', 'stacks.js']) await copyFile(path.join(ROOT, 'src', f), path.join(OUT, f));
 await mkdir(path.join(OUT, 'media/site'), { recursive: true });
 for (const f of await readdir(path.join(ROOT, 'media/site'))) {
   if ((await stat(path.join(ROOT, 'media/site', f))).isFile()) await copyFile(path.join(ROOT, 'media/site', f), path.join(OUT, 'media/site', f));
