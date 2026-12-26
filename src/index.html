@@ -19,6 +19,19 @@
 {{JSONLD}}
 <link rel="stylesheet" href="{{BASE}}stacks.css?v={{VERSION}}"></head>
 <body class="{{BODY_CLASS}}">
+<!-- Isolate jewelry on the pale flat-lay covers only. Preserve highlights next to dark edges. -->
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <defs>
+    <filter id="catalog-paper" color-interpolation-filters="sRGB">
+      <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -4 -5 -1 8.45 0" result="tone"/>
+      <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  7 0 -7 -0.72 0"/>
+      <feComposite in2="tone" operator="over"/>
+      <feMorphology operator="dilate" radius="1"/>
+      <feGaussianBlur stdDeviation=".45" result="matte"/>
+      <feComposite in="SourceGraphic" in2="matte" operator="in"/>
+    </filter>
+  </defs>
+</svg>
 <div id="app">
 <header id="top" class="masthead" data-tone="{{TONE}}">
 <div class="wrap">

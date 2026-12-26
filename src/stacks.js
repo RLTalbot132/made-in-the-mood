@@ -96,7 +96,7 @@ for(const l of looks){
 }
 D.pieces.filter(p=>p.type==='set'&&p.photos.length&&p.price!=null).forEach(p=>{
  const a=document.createElement('a');a.className='stack';a.href=url('pieces/'+p.slug+'/');
- a.innerHTML='<img class="wrist" alt="" src="'+url((p.photos[p.cover]||p.photos[0]).large)+'"><span class="stackTitle">'+h(p.name.split(' ').slice(0,2).join(' '))+'</span><small>Complete set · '+(p.status==='sold'?'Sold out':(sizes(p).length>1?'From ':'')+money(p.price))+'</small><span class="go">View set →</span>';grid.append(a)
+ a.innerHTML='<span class="wrist set-photo"><img alt="" src="'+url((p.photos[p.cover]||p.photos[0]).large)+'"></span><span class="stackTitle">'+h(p.name.split(' ').slice(0,2).join(' '))+'</span><small>Complete set · '+(p.status==='sold'?'Sold out':(sizes(p).length>1?'From ':'')+money(p.price))+'</small><span class="go">View set →</span>';grid.append(a)
 });
 document.addEventListener('click',e=>{if(!e.target.closest('summary'))$('shopMenu').open=false});
 

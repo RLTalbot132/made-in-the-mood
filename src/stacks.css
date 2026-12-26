@@ -100,3 +100,8 @@ select,#guide input,#guide textarea{max-width:100%;padding:9px;border:1px solid 
 #guide .policyLink{color:var(--btn);background:none;border:0;font:inherit;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 #guide h3{font:600 19px/1.4 Manrope,sans-serif;margin:20px 0 8px}
 #guide p{line-height:1.65;margin:0 0 16px}
+
+/* Shared paper for catalog covers and complete sets. */
+.card-img.photo-box,.wrist.set-photo{background:#f8f8f8;overflow:hidden}
+.wrist.set-photo img{display:block;width:100%;height:100%;object-fit:contain}
+.card-img.photo-box img,.wrist.set-photo img{box-sizing:border-box;padding:4%;filter:url(#catalog-paper)}
