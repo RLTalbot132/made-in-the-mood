@@ -105,7 +105,7 @@ care:['Jewelry Care','<p>A little care goes a long way. To keep your gemstones, 
 fit:['Sizing Guide','<p>Wrap a soft measuring tape around your wrist where you’d like your bracelet to sit. Keep the tape comfortably snug without pulling it tight. If you don’t have a measuring tape, use a piece of string, then lay it flat against a ruler.</p><label>Wrist size in inches <input id="inches" type="number" min="1" max="24" step="any" value="6.5"></label><label>Preferred fit <select id="ease"><option value=".25">Snug · add ¼ inch</option><option selected value=".5">Comfortable · add ½ inch</option><option value=".75">Loose · add ¾ inch</option></select></label><output id="recommend"></output><p>Chunky beads can make a bracelet feel tighter than a dainty bracelet of the same length. If you’re between sizes, choose the longer option or reach out for help.</p>'],
 ship:['Shipping & Returns',`
 <h3>Shipping</h3>
-<p>Place your order right here on the Made in the Mood website. You’ll see your shipping options and costs at checkout.</p>
+<p>Add your pieces to the bag, then open and send the email draft. I’ll confirm availability, shipping options and costs, and your total before you pay.</p>
 <h3>Returns</h3>
 <p>Items eligible for return must be returned within <strong>14 days of delivery</strong>. Please check the product page for return eligibility before ordering.</p>
 <p>To start a return, reach out through the <button class="policyLink" data-topic="Return request">Contact page</button> with your order number before sending your jewelry back. You’re responsible for return shipping costs and for any loss in value if the item comes back in a different condition than you received it.</p>

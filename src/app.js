@@ -250,7 +250,10 @@
     fresh=PIECES.filter(p=>p.status!=='sold').slice(0,4);
     $('#arrivals h2').insertAdjacentHTML('afterend','<small>Preview selection · awaiting Ashley’s picks</small>');
   }
-  if(!fresh.length)$('#arrivals').hidden=true;
+  if(!fresh.length) {
+    $('#arrivals').hidden=true;
+    $('#shopMenu a[href="#arrivals"]').hidden=true;
+  }
   fresh.forEach(p=>$('#fresh').append(card(p)));
   renderStatic();
   renderShop();
