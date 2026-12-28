@@ -47,12 +47,22 @@ function showBag(){
  r.qty=d?Math.min(99,r.qty+d):0;bag=bag.filter(x=>x.qty);count();showBag()})
 }
 $('openBag').onclick=showBag;
+if(location.hash==='#bag')showBag();
+window.addEventListener('pageshow',ev=>{if(ev.persisted){
+ try{bag=JSON.parse(localStorage.getItem(store)||'[]').filter(r=>product.has(r.id)&&options(product.get(r.id))[r.i]);count()}catch{}
+}});
 window.attachBag=(p,target)=>{
  if(!p||!target||p.status==='sold'||p.price==null)return;
  const wrap=document.createElement('div');wrap.className='buyOne';
  wrap.innerHTML=choices(p)+(['bracelet','set'].includes(p.type)?' <button class="fitLink">Find my size</button>':'')+'<button class="btn btn-dark">Add to bag</button>';
  wrap.querySelector('.btn').onclick=()=>{add(p,+wrap.querySelector('select').value);showBag()};
  if(wrap.querySelector('.fitLink'))wrap.querySelector('.fitLink').onclick=()=>help('fit');
+ if(Number.isInteger(p.tryIndex)){
+  const link=document.createElement('a');
+  link.className='btn btn-ghost';link.textContent='Try It On';
+  const updateLink=()=>{link.href=new URL('try-on/#'+p.tryIndex+'-1-'+(p.tryIndex===1?wrap.querySelector('select').value:0)+'-1-0',root).href};
+  updateLink();wrap.querySelector('select').addEventListener('change',updateLink);wrap.append(link)
+ }
  target.prepend(wrap)
 };
 if(D.open)window.attachBag(product.get(D.open),document.querySelector('#piece-page .pd-ask'));

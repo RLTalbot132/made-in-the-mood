@@ -147,3 +147,10 @@ body:has(#contact:target) .nav-links a[href$="#contact"]{
 :focus-visible{outline-color:#715585}
 footer.band-deep{--deep-ink:var(--ink);--deep-soft:#514957;--deep-line:#63546c42;background:linear-gradient(#ffffff50,#ffffff50),var(--rainbow)}
 footer .copy-btn{background:#ffffff91}
+
+.masthead .nav-links a.try-link:not(.btn){font-weight:700;background:var(--lavender);padding:9px 13px;border-radius:30px}
+@media(max-width:480px){
+ .masthead .nav-links{justify-content:space-between;gap:4px}
+ .masthead .nav-links a.try-link:not(.btn){padding:8px}
+ .masthead .nav-links,.masthead .nav-links a:not(.btn){font-size:clamp(11px,3.15vw,14px)}
+}

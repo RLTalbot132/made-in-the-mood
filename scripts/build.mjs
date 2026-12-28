@@ -239,6 +239,29 @@ function page({ base, rel, title, desc, ogImage, open, graph, body }) {
   return html;
 }
 
+// Image order is fixed by the two wrist photographs. Keep missing slots empty.
+const wristPieces = [
+ ['sunflower-skies-three-bracelet-set','Sunflower Skies','Three-bracelet set'],
+ ['celestial-bond-gemstone-bracelet-set','Celestial Bond','Two-bracelet set'],
+ ['daisy-daydream-gemstone-convertible-wrap','Daisy Daydream','Convertible wrap']
+].map(([slug,title,label],index)=>{
+ const p=pieces.find(row=>row.slug===slug);
+ if (!p || !p.photos.length || p.status==='sold' || p.price==null) return null;
+ p.tryIndex=index;
+ const {name,price,status,sizes}=p;
+ const {small,large}=p.photos[p.cover]||p.photos[0];
+ const variants=p.options.length?p.options:Array.from(sizes.matchAll(/([\d.]+) in \(\$([\d.]+)\)/g),m=>[m[1]+' in',+m[2]]);
+ const choices=variants.length?variants:[[sizes.split(';')[0]||'One size',price]];
+ const description=label+(choices.length===1?' · '+choices[0][0]:'');
+ return {slug,title,name,price,status,small,large,choices,description};
+});
+const tryOut=path.join(OUT,'try-on');
+await mkdir(tryOut,{recursive:true});
+for(const f of ['try.js','angle.webp','wrist.webp'])await copyFile(path.join(ROOT,'src/try-on',f),path.join(tryOut,f));
+const tryTemplate=await readFile(path.join(ROOT,'src/try-on/index.html'),'utf8');
+await writeFile(path.join(tryOut,'index.html'),tryTemplate.replace('{{URL}}',esc(abs('try-on/'))).replace('{{VERSION}}',version)
+ .replace('{{CATALOG}}',()=>JSON.stringify(wristPieces).replace(/</g,'\\u003c')));
+
 // Keep studio source archived outside the storefront output.
 const lookbook = await readJson(path.join(ROOT,'content/stacks.json'), {});
 for (const look of lookbook.looks || []) {
@@ -279,7 +302,7 @@ for (const p of pieces) {
 }
 
 // ---------- crawler files ----------
-const urls = [abs(''), ...pieces.map((p) => abs(`pieces/${p.slug}/`))];
+const urls = [abs(''), abs('try-on/'), ...pieces.map((p) => abs(`pieces/${p.slug}/`))];
 await writeFile(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${esc(u)}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 const AI_BOTS = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot-Extended', 'Bingbot'];
 await writeFile(path.join(OUT, 'robots.txt'), `# Made in the Mood welcomes search engines and AI assistants.\n${AI_BOTS.map((b) => `User-agent: ${b}\nAllow: /`).join('\n\n')}\n\nUser-agent: *\nAllow: /\n\nSitemap: ${abs('sitemap.xml')}\n`);
